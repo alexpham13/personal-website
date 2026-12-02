@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import Phaser from 'phaser'
 import { drawTitle, HEIGHT, WIDTH } from './art'
 import { addTitleCinematic } from './titleCinematic'
-import { makeTownScene, type TownBridge } from './town/scene'
-
-export type SceneName = 'title' | 'world'
+import { makeTownScene } from './town/scene'
+import { makeHouseScene } from './house/scene'
+import type { GameBridge, SceneName } from './runtime'
 
 function makeTitleScene(viewport: HTMLElement) {
   const key = 'title'
@@ -27,16 +27,32 @@ function makeTitleScene(viewport: HTMLElement) {
   }
 }
 
-export function GameCanvas({ scene, town }: { scene: SceneName; town: TownBridge }) {
+export function GameCanvas({ scene, bridge }: { scene: SceneName; bridge: GameBridge }) {
   const host = useRef<HTMLDivElement>(null)
   const game = useRef<Phaser.Game | null>(null)
-  const townBridge = useRef(town)
+  const currentBridge = useRef(bridge)
+  const initialScene = useRef(scene)
 
-  useLayoutEffect(() => { townBridge.current = town }, [town])
+  useLayoutEffect(() => { currentBridge.current = bridge }, [bridge])
 
   useEffect(() => {
     if (!host.current) return
     const parent = host.current
+    const callbacks: GameBridge = {
+      interact: (action) => currentBridge.current.interact(action),
+      prompt: (label) => currentBridge.current.prompt(label),
+      enabled: () => currentBridge.current.enabled(),
+      entry: () => currentBridge.current.entry(),
+      touch: () => currentBridge.current.touch(),
+    }
+    const scenes = [
+      makeTitleScene(parent),
+      makeTownScene(parent, callbacks),
+      makeHouseScene('house', parent, callbacks),
+      makeHouseScene('bedroom', parent, callbacks),
+    ]
+    const first = scenes.findIndex((item) => item.key === initialScene.current)
+    if (first > 0) scenes.unshift(scenes.splice(first, 1)[0])
     const instance = new Phaser.Game({
       type: Phaser.CANVAS,
       parent,
@@ -45,11 +61,7 @@ export function GameCanvas({ scene, town }: { scene: SceneName; town: TownBridge
       pixelArt: true,
       input: { keyboard: false, mouse: false, touch: false, gamepad: false },
       audio: { noAudio: true },
-      scene: [makeTitleScene(parent), makeTownScene(parent, {
-        open: (dialogue) => townBridge.current.open(dialogue),
-        dialogueActive: () => townBridge.current.dialogueActive(),
-        enabled: () => townBridge.current.enabled(),
-      })],
+      scene: scenes,
     })
     game.current = instance
 
@@ -62,7 +74,7 @@ export function GameCanvas({ scene, town }: { scene: SceneName; town: TownBridge
   useEffect(() => {
     const manager = game.current?.scene
     if (!manager?.isBooted || manager.isActive(scene)) return
-    manager.stop(scene === 'title' ? 'world' : 'title')
+    for (const active of manager.getScenes(true)) manager.stop(active.sys.settings.key)
     manager.start(scene)
   }, [scene])
 

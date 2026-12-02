@@ -1,3 +1,5 @@
+import type { Landmark } from '../runtime'
+
 export const TILE = 16
 export const COLUMNS = 36
 export const ROWS = 30
@@ -5,8 +7,6 @@ export const TOWN_WIDTH = COLUMNS * TILE
 export const TOWN_HEIGHT = ROWS * TILE
 export const SPAWN = { x: 288, y: 438 }
 
-export type Dialogue = { title: string; text: string }
-export type Landmark = { x: number; y: number; message: Dialogue }
 export type Prop = { frame: number; x: number; y: number; solid?: readonly [number, number]; label?: string }
 
 const locations = [
@@ -21,8 +21,12 @@ const locations = [
 const props: Prop[] = locations.map(([frame, x, y]) => ({
   frame, x, y, solid: [frame === 1 || frame === 3 ? 62 : 49, 22],
 }))
-const landmarks: Landmark[] = locations.map(([, x, y, title, text]) => ({
-  x, y: y - 4, message: { title, text },
+const landmarks: Landmark[] = locations.map(([frame, x, y, title, text]) => ({
+  x, y: y - 4,
+  prompt: frame === 0 ? 'Enter My House' : undefined,
+  action: frame === 0
+    ? { kind: 'travel', scene: 'house', entry: 'default' }
+    : { kind: 'dialogue', message: { title, text } },
 }))
 
 function place(frame: number, x: number, y: number, solid?: readonly [number, number]) {
@@ -31,7 +35,7 @@ function place(frame: number, x: number, y: number, solid?: readonly [number, nu
 
 function sign(x: number, y: number, title: string, text: string) {
   props.push({ frame: 12, x, y, solid: [9, 7], label: title })
-  landmarks.push({ x, y: y - 5, message: { title, text } })
+  landmarks.push({ x, y: y - 5, action: { kind: 'dialogue', message: { title, text } } })
 }
 
 sign(260, 433, 'Origins Town', 'Welcome to Origins Town! Follow the road north to Fountain Square, then take the paths to explore.')

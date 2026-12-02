@@ -1,0 +1,65 @@
+.portfolio-page {
+  min-height: 100dvh;
+  color-scheme: light;
+  color: #352936;
+  background: #fbefd9;
+  font: 1rem/1.65 system-ui, sans-serif;
+}
+
+.portfolio-page :focus-visible { outline: 2px solid #743f52; outline-offset: 5px; }
+.portfolio-page a { color: #60354f; text-underline-offset: .2em; }
+.portfolio-page h1:focus-visible { outline: none; }
+
+.portfolio-top, .portfolio-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem max(1.25rem, calc((100% - 64rem) / 2));
+  color: #fff0d0;
+  background: #2b2139;
+}
+
+.portfolio-top a, .portfolio-bottom a { color: #fff0d0; }
+.portfolio-top { position: sticky; top: 0; z-index: 1; }
+.portfolio-wordmark { font: bold 1rem/1.25 'Courier New', monospace; text-decoration: none; }
+.portfolio-wordmark small { display: block; margin-top: .23rem; color: #f2bd8a; }
+.portfolio-play {
+  min-height: 44px;
+  padding: .4rem .85rem;
+  border: 1px solid #e5b084;
+  background: #43324a;
+  color: #fff0d0;
+  font: bold .875rem/1.3 'Courier New', monospace;
+}
+.portfolio-play:hover { background: #543852; }
+
+.portfolio-layout { width: min(64rem, calc(100% - 2.5rem)); margin: auto; }
+.portfolio-hero { max-width: 49rem; padding-block: clamp(3rem, 9vw, 6.5rem) clamp(2.5rem, 6vw, 4.5rem); }
+.portfolio-hero h1 {
+  margin: 0 0 .5rem;
+  font: bold clamp(2.8rem, 9vw, 6rem)/1 'Courier New', monospace;
+  letter-spacing: -.045em;
+  color: #35263d;
+}
+.portfolio-headline { font-size: clamp(1.15rem, 3vw, 1.55rem); font-weight: 650; }
+.portfolio-hero p { max-width: 58ch; margin: .8rem 0; }
+.portfolio-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.5rem; }
+.portfolio-actions a { padding: .55rem .85rem; border: 1px solid #a67765; font-weight: 650; text-decoration: none; }
+.portfolio-actions .portfolio-primary { color: #fff1d4; background: #4b304a; border-color: #4b304a; }
+.portfolio-actions a:hover { box-shadow: 2px 2px #c48c77; }
+.resume-draft { font-weight: normal; }
+
+.portfolio-nav { display: flex; flex-wrap: wrap; gap: .35rem 1.2rem; padding-bottom: 1.1rem; font-weight: 650; }
+.portfolio-nav a { padding: .2rem 0; }
+.portfolio-section, .portfolio-layout { scroll-margin-top: 6rem; }
+.portfolio-section { padding: clamp(1.7rem, 5vw, 3.5rem) 0; border-top: 1px solid #c5aa94; }
+.portfolio-section h2 { margin: 0 0 .75rem; font: bold clamp(1.4rem, 4vw, 2rem)/1.3 'Courier New', monospace; }
+
+.portfolio-entries { display: grid; gap: 1rem; padding: 0; margin: 0; list-style: none; }
+.portfolio-entries h3 { margin: 0 0 .15rem; font-size: 1rem; }
+.portfolio-entries p { margin: 0; max-width: 65ch; }
+.portfolio-entries .entry-note { margin-top: .3rem; color: #6f4b59; font-size: .875rem; }
+.profile-links { display: flex; gap: .65rem 1.2rem; flex-wrap: wrap; list-style: none; padding: 0; }
+.portfolio-bottom { flex-wrap: wrap; }
+.portfolio-bottom .profile-links { margin: 0; }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Dialogue } from './game/town/map'
+import type { Dialogue } from './game/runtime'
 
 export function TownDialogue({ message, onClose }: { message: Dialogue; onClose: () => void }) {
   const [count, setCount] = useState(() =>

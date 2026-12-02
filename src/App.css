@@ -368,3 +368,120 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
   }
   .intro--playing .startup-card { display: none; }
 }
+
+/* Toggle the conventional view without shifting the existing title lockup. */
+.portfolio-skip {
+  position: absolute;
+  top: calc(100% + 13px);
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid #ffedcf65;
+  background: #231d33;
+  color: var(--cream);
+  font-size: .75rem;
+  letter-spacing: .055em;
+}
+.title-screen { position: relative; }
+.portfolio-skip:hover { background: #46314b; }
+.intro .portfolio-skip { opacity: 0; }
+.intro--playing .portfolio-skip { animation: title-appear 300ms 2200ms ease-out both; }
+
+.quest--inside { background: #302836; }
+.shutter--fade { background: #000; }
+.shutter--fade.shutter--closing { animation: room-fade 180ms ease-in both; }
+.shutter--fade.shutter--opening { animation: room-fade 200ms ease-out reverse both; }
+@keyframes room-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.town-menu-button { letter-spacing: .06em; font-weight: bold; }
+.game-menu {
+  width: min(36rem, calc(100% - 2rem));
+  max-height: min(80dvh, 38rem);
+  padding: 0;
+  color-scheme: light;
+  color: #273c33;
+  background: #fff0ca;
+  border: 4px solid #31483c;
+  box-shadow: 0 0 0 2px #e5ca90, 5px 5px #34352e;
+}
+.game-menu::backdrop { background: #1724199c; }
+.game-menu--list { width: min(22rem, calc(100% - 2rem)); }
+.game-menu-body { min-width: 0; padding: .85rem 1.15rem 1.05rem; border: 2px solid #c6a574; }
+.game-menu h2 { margin: 0 0 .55rem; font-size: 1.25rem; }
+.game-menu h2:focus { outline: none; }
+.game-menu :focus-visible { outline: 2px solid #754f3f; outline-offset: 2px; }
+.game-menu a { color: #394e41; }
+.game-menu-options { padding: 0; margin: 0; list-style: none; }
+.game-menu-options :is(button, a) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: 100%;
+  padding: .35rem .4rem .35rem 1.2rem;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-decoration: none;
+  text-align: left;
+  font: bold .95rem/1.3 'Courier New', monospace;
+}
+.game-menu-options :is(button, a):is(:hover, :focus) { background: #ecd4a4; }
+.game-menu-options :is(button, a):is(:hover, :focus)::before {
+  position: absolute;
+  left: .4rem;
+  width: 8px;
+  height: 10px;
+  content: '';
+  background: #395547;
+  clip-path: polygon(0 0, 33% 0, 33% 20%, 66% 20%, 66% 40%, 100% 40%, 100% 60%, 66% 60%, 66% 80%, 33% 80%, 33% 100%, 0 100%);
+}
+.game-menu .resume-draft { color: #705847; white-space: pre; }
+.game-menu--content .portfolio-entries { font: .95rem/1.5 system-ui, sans-serif; }
+.game-panel-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.game-panel-actions button {
+  min-height: 44px;
+  padding: 0 .6rem;
+  color: #fff0ca;
+  border: 2px solid #a88a64;
+  background: #354c40;
+}
+.game-panel-actions button:hover { background: #496152; }
+
+.touch-controls { display: none; }
+@media (pointer: coarse) {
+  .quest--world .town-hint { display: none; }
+  .quest--world .controls button { min-height: 42px; }
+  .touch-controls {
+    position: absolute;
+    inset-inline: clamp(10px, 2vw, 18px);
+    bottom: max(63px, calc(env(safe-area-inset-bottom) + 53px));
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+  }
+  .touch-controls button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 .4rem;
+    border: 2px solid #e2ca90;
+    color: #f8e5b0;
+    background: #304a42;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .touch-pad { display: grid; grid-template-columns: repeat(3, 44px); gap: 3px; }
+  .touch-action { max-width: calc(100% - 155px); text-wrap: balance; }
+  .touch-pad button:first-child { grid-column: 2; }
+  .touch-pad button:nth-child(2) { grid-column: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shutter--fade.shutter--closing, .shutter--fade.shutter--opening, .intro--playing .portfolio-skip {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}

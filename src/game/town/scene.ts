@@ -2,8 +2,9 @@ import Phaser from 'phaser'
 import terrainSheet from '../../assets/town/terrain.png'
 import objectSheet from '../../assets/town/objects.png'
 import playerSheet from '../../assets/characters/player.png'
+import type { GameBridge } from '../runtime'
 import { addPlayer } from '../player'
-import { COLUMNS, makeTownData, ROWS, TILE, TOWN_HEIGHT, TOWN_WIDTH, type Dialogue } from './map'
+import { COLUMNS, makeTownData, ROWS, TILE, TOWN_HEIGHT, TOWN_WIDTH, SPAWN } from './map'
 import { addNameplate, drawAmbient, drawTerrain, propShadow } from './scenery'
 
 const GROUND = 'origins-ground'
@@ -14,13 +15,7 @@ const VIEW_HEIGHT = 386
 const MAX_VIEW_WIDTH = 960
 const WOODLAND_MARGIN = 224
 
-export type TownBridge = {
-  open: (dialogue: Dialogue) => void
-  dialogueActive: () => boolean
-  enabled: () => boolean
-}
-
-export function makeTownScene(viewport: HTMLElement, bridge: TownBridge) {
+export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
   return {
     key: 'world',
     preload(this: Phaser.Scene) {
@@ -101,7 +96,11 @@ export function makeTownScene(viewport: HTMLElement, bridge: TownBridge) {
       })
 
       const hero = this.add.image(0, 0, PLAYER, 12).setOrigin(.5, 33 / 34)
-      addPlayer(this, hero, collision, data.landmarks, bridge)
+      const outsideHouse = bridge.entry() === 'house-door'
+      addPlayer(this, hero, collision, data.landmarks, bridge, {
+        width: TOWN_WIDTH, height: TOWN_HEIGHT,
+        spawn: outsideHouse ? { x: 120, y: 155, facing: 0 } : { ...SPAWN, facing: 3 },
+      })
       const heroShadow = this.add.graphics().setDepth(.75)
         .fillStyle(0x2f4638, .32).fillRect(-7, -2, 15, 4).fillRect(-4, 2, 13, 2)
         .fillStyle(0x25382c, .24).fillRect(-6, -1, 12, 2)

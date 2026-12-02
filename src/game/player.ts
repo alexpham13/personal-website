@@ -1,11 +1,11 @@
 import Phaser from 'phaser'
-import { SPAWN, TOWN_HEIGHT, TOWN_WIDTH, type Landmark } from './town/map'
-import type { TownBridge } from './town/scene'
+import { sections } from '../portfolioData'
+import type { Direction, GameBridge, Landmark } from './runtime'
 
 const SPEED = 88
 const STEP_MS = 112
 const directions = [{ x: 0, y: 1 }, { x: -1, y: 0 }, { x: 1, y: 0 }, { x: 0, y: -1 }]
-const bindings = new Map([
+const bindings = new Map<string, Direction>([
   ['arrowdown', 0], ['s', 0], ['arrowleft', 1], ['a', 1],
   ['arrowright', 2], ['d', 2], ['arrowup', 3], ['w', 3],
 ])
@@ -15,40 +15,61 @@ export function addPlayer(
   hero: Phaser.GameObjects.Image,
   collision: Phaser.Tilemaps.TilemapLayer,
   landmarks: Landmark[],
-  bridge: TownBridge,
+  bridge: GameBridge,
+  area: { width: number; height: number; spawn: { x: number; y: number; facing: Direction } },
 ) {
   const heldKeys = new Set<string>()
-  let { x, y } = SPAWN
-  let facing = 3
+  let { x, y, facing } = area.spawn
+  let lastTouchAction = bridge.touch().action
+  let lastPrompt: string | null = null
   let walkingTime = 0
-  hero.setPosition(x, y).setDepth(y)
+  hero.setPosition(x, y).setDepth(y).setFrame(facing * 4)
 
   function blocked(nx: number, ny: number) {
-    if (nx < 7 || nx > TOWN_WIDTH - 7 || ny < 7 || ny > TOWN_HEIGHT - 7) return true
+    if (nx < 7 || nx > area.width - 7 || ny < 7 || ny > area.height - 7) return true
     return [[-5, -5], [5, -5], [-5, 0], [5, 0]].some(([dx, dy]) =>
       collision.getTileAtWorldXY(nx + dx, ny + dy)?.collides)
   }
 
-  function interact() {
+  function nearestLandmark() {
     const vector = directions[facing]
     // Prefer the object in front of the player. Accept nearby signs from any side.
-    const nearby = landmarks.flatMap((landmark) => {
+    let closest: Landmark | undefined
+    let bestScore = Infinity
+    for (const landmark of landmarks) {
       const dx = landmark.x - x
       const dy = landmark.y - y
       const distance = Math.hypot(dx, dy)
       const forward = dx * vector.x + dy * vector.y
-      return distance < 27 && (forward > 1 || distance < 20)
-        ? [{ landmark, score: distance - (forward > 1 ? 8 : 0) }]
-        : []
-    }).sort((a, b) => a.score - b.score)
-    if (nearby[0]) {
+      const score = distance - (forward > 1 ? 8 : 0)
+      if (distance < 27 && (forward > 1 || distance < 20) && score < bestScore) {
+        closest = landmark
+        bestScore = score
+      }
+    }
+    return closest
+  }
+
+  function interact() {
+    const landmark = nearestLandmark()
+    if (landmark) {
       heldKeys.clear()
-      bridge.open(nearby[0].landmark.message)
+      bridge.interact(landmark.action)
+    }
+  }
+
+  function updatePrompt(landmark?: Landmark) {
+    const action = landmark?.action
+    const label = landmark?.prompt ?? (action?.kind === 'dialogue' ? action.message.title
+      : action?.kind === 'section' ? sections[action.section].label : null)
+    if (label !== lastPrompt) {
+      lastPrompt = label
+      bridge.prompt(label)
     }
   }
 
   function onKeyDown(event: KeyboardEvent) {
-    if (!bridge.enabled() || bridge.dialogueActive() || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return
+    if (!bridge.enabled() || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return
     const key = event.key.toLowerCase()
     if (bindings.has(key)) {
       event.preventDefault()
@@ -63,10 +84,16 @@ export function addPlayer(
   const onKeyUp = (event: KeyboardEvent) => heldKeys.delete(event.key.toLowerCase())
   const clear = () => heldKeys.clear()
   const update = (_time: number, delta: number) => {
-    let direction: number | undefined
-    if (bridge.enabled() && !bridge.dialogueActive()) {
+    const touch = bridge.touch()
+    let direction: Direction | undefined
+    if (bridge.enabled()) {
+      if (touch.action !== lastTouchAction) interact()
+      direction = touch.direction ?? undefined
       for (const key of heldKeys) direction = bindings.get(key)
+    } else {
+      heldKeys.clear()
     }
+    lastTouchAction = touch.action
 
     let moving = false
     if (direction !== undefined) {
@@ -86,6 +113,7 @@ export function addPlayer(
     walkingTime = moving ? walkingTime + delta : 0
     const frame = moving ? 1 + Math.floor(walkingTime / STEP_MS) % 3 : 0
     hero.setPosition(Math.round(x), Math.round(y)).setDepth(Math.round(y) + .5).setFrame(facing * 4 + frame)
+    updatePrompt(bridge.enabled() ? nearestLandmark() : undefined)
   }
 
   window.addEventListener('keydown', onKeyDown)
@@ -97,5 +125,6 @@ export function addPlayer(
     window.removeEventListener('keyup', onKeyUp)
     window.removeEventListener('blur', clear)
     scene.events.off(Phaser.Scenes.Events.UPDATE, update)
+    updatePrompt()
   })
 }

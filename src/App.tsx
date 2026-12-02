@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { GameCanvas, type SceneName } from './game/GameCanvas'
+import { GameCanvas } from './game/GameCanvas'
 import { createSoundtrack, playStartupCue } from './game/sound'
 import { PixelLetters, PixelTitle } from './PixelTitle'
 import { TownDialogue } from './TownDialogue'
-import type { Dialogue } from './game/town/map'
+import { GameMenu, type Panel } from './GameMenu'
+import { Portfolio } from './Portfolio'
+import { TouchControls } from './TouchControls'
+import type { Dialogue, Direction, GameBridge, SceneEntry, SceneName } from './game/runtime'
 import './App.css'
 
-type Transition = 'closing' | 'opening' | null
+type Transition = { phase: 'closing' | 'opening'; scene: SceneName; entry: SceneEntry; fade: boolean }
+const sceneTitles = { world: 'Origins Town', house: 'My House · First Floor', bedroom: 'My House · Bedroom' }
+
 function allowIntro() {
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
@@ -14,7 +19,12 @@ function allowIntro() {
 function App() {
   const [scene, setScene] = useState<SceneName>('title')
   const [dialogue, setDialogue] = useState<Dialogue | null>(null)
-  const [transition, setTransition] = useState<Transition>(null)
+  const [transition, setTransition] = useState<Transition | null>(null)
+  const [entry, setEntry] = useState<SceneEntry>('default')
+  const [panel, setPanel] = useState<Panel | null>(null)
+  const [nearby, setNearby] = useState<string | null>(null)
+  const [portfolio, setPortfolio] = useState(false)
+  const touch = useRef<{ direction: Direction | null; action: number }>({ direction: null, action: 0 })
   const [intro, setIntro] = useState(allowIntro)
   const playingIntro = scene === 'title' && intro && !transition
   const [sound, setSound] = useState(false)
@@ -44,18 +54,62 @@ function App() {
     return () => motion.removeEventListener('change', onMotionChange)
   }, [])
 
-  function changeScene() {
-    if (!transition) {
-      setDialogue(null)
-      setTransition('closing')
+  function closePanel() {
+    setPanel(null)
+    requestAnimationFrame(() => worldHeading.current?.focus())
+  }
+
+  function travel(destination: SceneName, entrance: SceneEntry = 'default') {
+    if (transition) return
+    touch.current.direction = null
+    setDialogue(null)
+    setPanel(null)
+    setNearby(null)
+    setTransition({ phase: 'closing', scene: destination, entry: entrance, fade: scene !== 'title' && destination !== 'title' })
+  }
+
+  function openPortfolio() {
+    setPortfolio(true)
+    window.scrollTo(0, 0)
+  }
+
+  function playFromPortfolio() {
+    setScene('world')
+    setEntry('default')
+    setPortfolio(false)
+    if (window.location.hash) {
+      history.replaceState(history.state, '', window.location.pathname + window.location.search)
     }
+    window.scrollTo(0, 0)
+  }
+
+  const bridge: GameBridge = {
+    interact: (action) => {
+      touch.current.direction = null
+      if (action.kind === 'dialogue') setDialogue(action.message)
+      else if (action.kind === 'section') setPanel(action.section)
+      else travel(action.scene, action.entry)
+    },
+    prompt: setNearby,
+    enabled: () => scene !== 'title' && !transition && !dialogue && !panel,
+    entry: () => entry,
+    touch: () => touch.current,
   }
 
   useEffect(() => {
-    if (scene !== 'title' || transition) return
+    if (transition || portfolio) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.key !== 'Enter' && event.code !== 'Space') || event.repeat
-        || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return
+      if (scene !== 'title') {
+        if (event.key === 'Escape' && !dialogue && !panel) {
+          event.preventDefault()
+          touch.current.direction = null
+          setPanel('menu')
+        }
+        return
+      }
+
+      if (event.key !== 'Enter' && event.code !== 'Space') return
       if (intro) {
         if (event.key === 'Enter') {
           event.preventDefault()
@@ -63,33 +117,35 @@ function App() {
         }
         return
       }
-      if (event.target instanceof HTMLElement && event.target.closest('button')) return
+      if (event.target instanceof HTMLElement && event.target.closest('button, a')) return
       event.preventDefault()
-      setTransition('closing')
+      setTransition({ phase: 'closing', scene: 'world', entry: 'default', fade: false })
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [scene, transition, intro])
+  }, [scene, transition, intro, dialogue, panel, portfolio])
 
-  function advanceTransition(phase: Exclude<Transition, null>) {
-    if (phase === 'closing') {
-      if (scene === 'world') setIntro(allowIntro())
-      setScene(scene === 'title' ? 'world' : 'title')
-      setTransition('opening')
+  function advanceTransition() {
+    if (!transition) return
+    if (transition.phase === 'closing') {
+      if (transition.scene === 'title') setIntro(allowIntro())
+      setEntry(transition.entry)
+      setScene(transition.scene)
+      setTransition({ ...transition, phase: 'opening' })
     } else {
       setTransition(null)
     }
   }
 
   useEffect(() => {
-    if (transition) return
+    if (transition || portfolio) return
     if (previousScene.current === scene && !skipped.current) return
     if (scene === 'title' && intro) return
     previousScene.current = scene
     skipped.current = false
-    if (scene === 'world') worldHeading.current?.focus()
+    if (scene !== 'title') worldHeading.current?.focus()
     else startButton.current?.focus()
-  }, [scene, transition, intro])
+  }, [scene, transition, intro, portfolio])
 
   useEffect(() => () => {
     void audio.current?.close()
@@ -116,30 +172,29 @@ function App() {
     }
   }
 
+  if (portfolio) return <Portfolio onPlay={playFromPortfolio} />
+
   return (
-    <main className={`quest quest--${scene}${scene === 'title' && intro ? ' intro' : ''}${playingIntro ? ' intro--playing' : ''}`}>
-      <GameCanvas scene={scene} town={{
-        open: setDialogue,
-        dialogueActive: () => dialogue !== null,
-        enabled: () => scene === 'world' && transition === null,
-      }} />
+    <main className={`quest quest--${scene === 'title' ? 'title' : 'world'}${scene === 'house' || scene === 'bedroom' ? ' quest--inside' : ''}${scene === 'title' && intro ? ' intro' : ''}${playingIntro ? ' intro--playing' : ''}`}>
+      <GameCanvas scene={scene} bridge={bridge} />
       {scene === 'title' && <div className="screen-frame" aria-hidden="true" />}
       {scene === 'title' ? (
         <div className="title-screen" inert={intro}>
           <PixelTitle />
           <p className="subtitle">VOL. I — ORIGINS</p>
-          <button ref={startButton} className="start-button" onClick={changeScene} disabled={!!transition}
+          <button ref={startButton} className="start-button" onClick={() => travel('world')} disabled={!!transition}
             onAnimationEnd={(event) => {
               if (event.target === event.currentTarget && event.animationName === 'title-appear' && playingIntro) setIntro(false)
             }}>
             <span className="start-icon" aria-hidden="true" />
             <span>PRESS START</span>
           </button>
+          <button className="portfolio-skip" onClick={openPortfolio} disabled={!!transition}>SKIP TO PORTFOLIO</button>
         </div>
       ) : (
         <>
           <header className="town-banner">
-            <h1 ref={worldHeading} tabIndex={-1}>Origins Town</h1>
+            <h1 ref={worldHeading} tabIndex={-1}>{sceneTitles[scene]}</h1>
           </header>
           {dialogue && (
             <TownDialogue
@@ -154,10 +209,16 @@ function App() {
       )}
       <footer className="controls" inert={scene === 'title' && intro}>
         {scene === 'title' && <p className="key-hint"><kbd>Enter</kbd><span> or </span><kbd>Space</kbd></p>}
-        {scene === 'world' && (
+        {scene !== 'title' && (
           <>
-            <button className="back-button" onClick={changeScene} disabled={!!transition}>Back to title</button>
-            <p className="town-hint">Move <kbd>WASD</kbd> / Arrows · Read <kbd>E</kbd> / <kbd>Space</kbd></p>
+            <button className="back-button" onClick={() => travel('title')} disabled={!!transition}>Back to title</button>
+            <button className="back-button town-menu-button" onClick={() => {
+              touch.current.direction = null
+              setDialogue(null)
+              setPanel('menu')
+            }} disabled={!!transition}>MENU</button>
+            <p className="town-hint">Move <kbd>WASD</kbd> / Arrows · <kbd>E</kbd> / <kbd>Space</kbd>
+              {nearby ? ` · ${nearby}` : ' to interact'}</p>
           </>
         )}
         {soundAvailable && (
@@ -181,12 +242,18 @@ function App() {
           <span>Skip opening</span>
         </button>
       )}
+      {scene !== 'title' && !dialogue && !panel && !transition && (
+        <TouchControls nearby={nearby} move={(direction) => { touch.current.direction = direction }}
+          interact={() => { touch.current.action++ }} />
+      )}
+      {panel && <GameMenu panel={panel} onSelect={setPanel} onClose={closePanel} />}
       {transition && (
         <div
-          className={`shutter shutter--${transition}`}
+          key={transition.phase}
+          className={`shutter shutter--${transition.phase}${transition.fade ? ' shutter--fade' : ''}`}
           aria-hidden="true"
           onAnimationEnd={(event) => {
-            if (event.target === event.currentTarget) advanceTransition(transition)
+            if (event.target === event.currentTarget) advanceTransition()
           }}
         />
       )}

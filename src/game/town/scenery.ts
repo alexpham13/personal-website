@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { TILE, TOWN_HEIGHT, TOWN_WIDTH, type Prop } from './map'
+import { TILE, type Prop } from './map'
 
 const FONT: Record<string, number[]> = {
   A: [2, 5, 7, 5, 5], B: [6, 5, 6, 5, 6], C: [3, 4, 4, 4, 3], D: [6, 5, 5, 5, 6],
@@ -15,7 +15,7 @@ const FONT: Record<string, number[]> = {
 // Cache the opaque ground at native scale and retain the tile layers for metadata and collision.
 export function drawTerrain(scene: Phaser.Scene, key: string, ground: string, tiles: number[][]) {
   if (!scene.textures.exists(key)) {
-    const texture = scene.textures.createCanvas(key, TOWN_WIDTH, TOWN_HEIGHT)
+    const texture = scene.textures.createCanvas(key, tiles[0].length * TILE, tiles.length * TILE)
     if (!texture) return false
     const { context } = texture
     context.imageSmoothingEnabled = false
