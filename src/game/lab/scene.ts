@@ -15,7 +15,7 @@ const stationLabels = {
   interntrack: ['INTERNTRACK AI'],
   mixer: ['VOLUME MIXER'],
   clipboard: ['CLIPBOARD', 'HISTORY'],
-  mnist: ['MNIST CLASSIFIER'],
+  mnist: ['MNIST', 'CLASSIFIER'],
   mathlens: ['MATHLENS'],
   agar: ['AGAR.IO', 'CLONE'],
 } as const
@@ -87,7 +87,7 @@ export function makeLabScene(viewport: HTMLElement, bridge: GameBridge) {
         const project = labProjects[id]
         landmarks.push({
           x, y, prompt: `View ${project.title}`,
-          marker: { kind: 'portfolio', y: y - (rearBench ? 32 : 36), width },
+          marker: { kind: 'portfolio', y: y - (rearBench ? 34 : 37), width },
           action: { kind: 'story', story: { title: project.title, paragraphs: [project.story], project: id } },
         })
       }
@@ -109,17 +109,15 @@ export function makeLabScene(viewport: HTMLElement, bridge: GameBridge) {
       const camera = this.cameras.main
       camera.setBackgroundColor('#293446')
       camera.roundPixels = true
-      const track = () => {
-        const x = camera.width >= LAB_WIDTH ? (LAB_WIDTH - camera.width) / 2
-          : Phaser.Math.Clamp(hero.x - camera.width / 2, 0, LAB_WIDTH - camera.width)
-        camera.setScroll(Math.round(x), Math.round((LAB_HEIGHT - camera.height) / 2))
-        shadow.setPosition(hero.x, hero.y)
-      }
+      const track = () => shadow.setPosition(hero.x, hero.y)
       const resize = () => {
-        if (!viewport.clientWidth || !viewport.clientHeight) return
-        const width = Math.max(2, Math.round(VIEW_HEIGHT * viewport.clientWidth / viewport.clientHeight / 2) * 2)
-        this.scale.resize(width, VIEW_HEIGHT)
-        camera.setSize(width, VIEW_HEIGHT)
+        if (!viewport.clientHeight || !viewport.clientWidth) return
+        const aspect = viewport.clientWidth / viewport.clientHeight
+        const width = Math.max(LAB_WIDTH + 8, Math.round(VIEW_HEIGHT * aspect / 2) * 2)
+        const height = Math.max(VIEW_HEIGHT, Math.round(width / aspect / 2) * 2)
+        this.scale.resize(width, height)
+        camera.setSize(width, height)
+        camera.setScroll(Math.round((LAB_WIDTH - width) / 2), Math.round((LAB_HEIGHT - height) / 2))
         track()
       }
       resize()

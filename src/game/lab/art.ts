@@ -89,7 +89,7 @@ const scribbledDigits = [
 
 export function drawStation(context: CanvasRenderingContext2D, project: LabProjectId, phase = 0) {
   const box = painter(context)
-  const blink = phase % 3 === 0 ? gold : mint
+  const blink = phase === 4 ? mint : '#527a79'
 
   function bench(x: number, width: number, top = 27) {
     box(ink, x, top, width, 8)
@@ -128,7 +128,7 @@ export function drawStation(context: CanvasRenderingContext2D, project: LabProje
         const height = 2 + (i * 2 + phase) % 5
         box(mint, 28 + i * 2, 20 - height, 1, height)
       }
-      box(gold, 11 + phase, 18, 2, 1)
+      box(phase === 4 ? gold : glass, 11, [11, 11, 14, 14, 17, 17][phase], 2, 1)
       box(ink, 40, 16, 8, 19)
       box(steel, 41, 17, 5, 2)
       box(navy, 41, 20, 5, 13)
@@ -169,9 +169,9 @@ export function drawStation(context: CanvasRenderingContext2D, project: LabProje
       box(white, 11, 7, 17, 1)
       box(ink, 12, 9, 14, 11)
       box(ice, 13, 10, 12, 9)
-      box(blue, 16, 12, 6, 1)
-      box(blue, 16, 14, 7, 1)
-      box(blink, 17 + phase % 3, 16, 3, 1)
+      box(phase < 3 ? blue : '#96a7a2', 16, 12, 6, 1)
+      box(phase < 3 ? '#96a7a2' : blue, 16, 14, 7, 1)
+      box(phase === 2 || phase === 5 ? gold : '#8c8b71', 27, 23, 1, 1)
       box('#5d5a50', 19, 23, 8, 1)
       box(ink, 29, 19, 13, 13)
       box('#9e7857', 30, 20, 11, 11)
@@ -218,7 +218,8 @@ export function drawStation(context: CanvasRenderingContext2D, project: LabProje
       monitor(28, 12, 15, 13)
       box(ice, 31, 16, 5, 1)
       box(ice, 31, 19, 7, 1)
-      box(blink, 38, 17, 2, 1)
+      box(phase > 2 ? mint : glass, 37, 16 + phase % 3, 3, 1)
+      box(phase === 1 ? gold : navy, 17, 21, 1, 1)
       cable(21, 24, 12)
       box(ink, 10, 20, 10, 6)
       box(steel, 11, 21, 7, 3)
@@ -242,8 +243,9 @@ export function drawStation(context: CanvasRenderingContext2D, project: LabProje
         box(color, x, y + 1, 4, 2)
         box(ice, x + 1, y + 1, 1, 1)
       }
-      cell(18 + phase, 13 + phase % 3, mint)
-      cell(27 - phase % 4, 18 - phase % 3, '#dfa4ca')
+      const drift = [0, 1, 2, 3, 2, 1][phase]
+      cell(18 + drift, 14 + Math.floor(drift / 2), mint)
+      cell(27 - drift, 18 - Math.floor(drift / 2), '#dfa4ca')
       box(gold, 19 + (phase * 3) % 11, 21, 1, 1)
       box(ice, 30 - phase % 3, 13, 1, 1)
       break
@@ -260,6 +262,8 @@ export function drawServer(context: CanvasRenderingContext2D, phase: number) {
     const y = 9 + row * 4
     box('#202e42', 7, y, 12, 3)
     box(blue, 8, y, 6, 1)
-    box(row % 3 === phase % 3 ? gold : mint, 16, y + 1, 2, 1)
+    const pulse = phase < 5 && row === phase
+    box(pulse ? mint : '#527a79', 16, y + 1, 1, 1)
+    box(phase === 3 && row === 4 ? gold : '#49636c', 18, y + 1, 1, 1)
   }
 }

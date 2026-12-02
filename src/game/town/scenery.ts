@@ -51,14 +51,29 @@ export function addNameplate(scene: Phaser.Scene, { x, y, label }: Prop) {
 }
 
 export function addLabNameplate(scene: Phaser.Scene, x: number, y: number, lines: readonly string[]) {
-  const width = Math.max(...lines.map((line) => line.length)) * 4 + 5
-  const height = lines.length * 7 + 2
+  // Keep full-height pixel strokes and reclaim width from narrow glyphs and spaces.
+  const advance = (letter: string) => letter === ' ' || letter === 'I' || letter === '.' ? 2 : 4
+  const widths = lines.map((line) => [...line].reduce((sum, letter) => sum + advance(letter), 0))
+  const width = Math.max(...widths) + 3
+  const height = lines.length * 6 + 2
   const left = x - Math.floor(width / 2)
   const plate = scene.add.graphics().setDepth(y - 4)
-  plate.fillStyle(0x6d8796, .42).fillRect(left + 1, y + 1, width, height)
+  plate.fillStyle(0x6d8796, .42).fillRect(left, y + 1, width, height)
   plate.fillStyle(0x31475a).fillRect(left, y, width, height)
   plate.fillStyle(0x637c8b).fillRect(left + 1, y + 1, width - 2, 1)
-  drawPixelLabel(plate, x, y + 2, lines, 0xf0edde)
+  plate.fillStyle(0xf0edde)
+  for (const [row, line] of lines.entries()) {
+    let start = x - Math.floor(widths[row] / 2)
+    for (const letter of line) {
+      const glyph = letter === 'I' ? [1, 1, 1, 1, 1] : letter === '.' ? [0, 0, 0, 0, 1] : FONT[letter]
+      glyph?.forEach((bits, dy) => {
+        for (let dx = 0; dx < advance(letter) - 1; dx++) {
+          if (bits & (1 << (advance(letter) - 2 - dx))) plate.fillRect(start + dx, y + 2 + row * 6 + dy, 1, 1)
+        }
+      })
+      start += advance(letter)
+    }
+  }
 }
 
 function drawPixelLabel(plate: Phaser.GameObjects.Graphics, x: number, y: number, lines: readonly string[], color: number) {
@@ -66,7 +81,7 @@ function drawPixelLabel(plate: Phaser.GameObjects.Graphics, x: number, y: number
   for (const [row, line] of lines.entries()) {
     const start = x - Math.floor((line.length * 4 - 1) / 2)
     for (const [i, letter] of [...line].entries()) {
-      const glyph = letter === '.' ? [0, 0, 0, 0, 2] : FONT[letter]
+      const glyph = FONT[letter]
       glyph?.forEach((bits, dy) => {
         for (let dx = 0; dx < 3; dx++) {
           if (bits & (1 << (2 - dx))) plate.fillRect(start + i * 4 + dx, y + row * 7 + dy, 1, 1)
