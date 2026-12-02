@@ -1,3 +1,4 @@
+import { civicDialogue } from '../dialogues'
 import type { Landmark } from '../runtime'
 
 export const TILE = 16
@@ -14,7 +15,7 @@ const locations = [
   [1, 288, 94, 'Developer Lab', 'This is where Alex’s software projects will be on display.'],
   [2, 456, 134, 'Office', 'This stop will be home to Alex’s work experience.'],
   [3, 120, 239, 'University', 'Come here to learn about Alex’s education and technical skills.'],
-  [4, 120, 410, 'Post Office', 'Contact details and social links will be available here.'],
+  [4, 120, 410, 'Post Office', 'Find Alex’s email, GitHub, and LinkedIn in the Contact menu.'],
   [5, 456, 278, 'Achievement Hall', 'This hall will showcase Alex’s accomplishments.'],
 ] as const
 
@@ -49,7 +50,14 @@ sign(489, 287, 'Achievement Hall', 'Accomplishments.')
 sign(486, 382, 'Willow Pond', 'A quiet spot by the water. Please stay on the bank.')
 
 place(8, 288, 271, [43, 22])
-place(9, 173, 129, [23, 16])
+const civic = { x: 173, y: 129 }
+place(9, civic.x, civic.y, [23, 16])
+landmarks.push({
+  ...civic,
+  prompt: 'Inspect Civic',
+  marker: { kind: 'optional', y: civic.y - 19, width: 25 },
+  action: { kind: 'dialogue', message: civicDialogue },
+})
 for (const [x, y] of [[246, 265], [331, 265], [408, 405], [440, 405]]) place(10, x, y, [18, 7])
 for (const [x,y] of [[241, 303], [351, 299], [260, 422], [315, 422], [66, 164], [512, 309],
   [205, 152], [372, 151], [205, 310], [372, 310]]) place(11, x, y, [6, 6])

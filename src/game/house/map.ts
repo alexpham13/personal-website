@@ -12,6 +12,7 @@ type Furniture = { frame: number; x: number; y: number; hit?: [number, number]; 
 
 const stairs = { x: 208, y: 75 }
 const entrance = { x: ROOM_WIDTH / 2, y: ROOM_HEIGHT - ROOM_TILE }
+const television = { x: 54, y: 77 }
 const bookcase = { x: 100, y: 71 }
 const workDesk = { x: 151, y: 75 }
 const readingStand = { x: 164, y: 127 }
@@ -24,7 +25,7 @@ const downstairs: Furniture[] = [
   { frame: 14, x: entrance.x, y: 172, floor: true },
   { frame: 12, x: 54, y: 49 },
   { frame: 12, x: 151, y: 49 },
-  { frame: 1, x: 54, y: 77, hit: [24, 12] },
+  { frame: 1, ...television, hit: [24, 12] },
   { frame: 2, ...bookcase, hit: [23, 12] },
   { frame: 4, ...workDesk, hit: [38, 12] },
   { frame: 5, ...stairs, hit: [30, 26] },
@@ -50,6 +51,7 @@ const upstairs: Furniture[] = [
 ]
 
 const downstairsActions: Landmark[] = [
+  { ...television, prompt: 'Watch TV', marker: { kind: 'optional', y: 51 }, action: { kind: 'dialogue', message: houseDialogues.tv } },
   { ...bookcase, prompt: 'Browse books', marker: { kind: 'portfolio', y: 38, width: 22 }, action: { kind: 'dialogue', message: houseDialogues.books } },
   { ...readingStand, prompt: 'Read note', marker: { kind: 'portfolio', y: 100 }, action: { kind: 'dialogue', message: houseDialogues.note } },
   { ...workDesk, prompt: 'Read study notes', marker: { kind: 'portfolio', y: 47, width: 32 }, action: { kind: 'dialogue', message: houseDialogues.desk } },

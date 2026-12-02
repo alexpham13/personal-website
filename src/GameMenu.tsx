@@ -76,9 +76,8 @@ export function GameMenu({ panel, onSelect, onClose }: {
                 <p className="game-profile-intro">{profile.introduction}</p>
                 <dl className="game-profile-facts">
                   {sections.about.entries.slice(1).map((item) => (
-                    <div key={item.title}><dt>{item.title}</dt><dd>{item.detail}</dd></div>
+                    <div key={item.title}><dt>{item.title}</dt><dd>{item.detail}{item.note && <small>{item.note}</small>}</dd></div>
                   ))}
-                  <div><dt>Availability</dt><dd>{profile.availability ?? 'Details pending.'}</dd></div>
                 </dl>
               </>
             ) : <PortfolioContent section={panel} />}

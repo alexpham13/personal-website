@@ -5,6 +5,8 @@ type Entry = {
   title: string
   detail: string
   note?: string
+  tags?: readonly string[]
+  link?: ProfileLink
   pending?: boolean
 }
 type Section = { label: string; entries: Entry[] }
@@ -14,77 +16,88 @@ export const profile = {
   name: 'Alex Pham',
   series: 'VOL. I — ORIGINS',
   professionalSubtitle: 'Software engineering student',
-  availability: null as string | null,
   headline: 'Computer science at LSU, with a focus on software engineering.',
-  introduction: 'I’m Alex Pham. I’m interested in software engineering, and I built Origins to share my work and give visitors a feel for how I approach a project.',
+  introduction: "Hey! I'm a first-year Computer Science student at LSU concentrating in Software Engineering. I enjoy building things that solve real problems, experimenting with new technologies, and turning random ideas into actual projects. I'm currently working in IT support while exploring full-stack development, cloud infrastructure, and AI/ML.",
   links: [
     { label: 'GitHub', href: 'https://github.com/alexpham13' },
   ] as ProfileLink[],
-  email: null as string | null,
-  linkedIn: null as string | null,
+  email: 'alexbaopham@gmail.com',
+  linkedIn: 'https://www.linkedin.com/in/alex-pham13/',
   resumeUrl: null as string | null,
 }
 
 export const university = 'Louisiana State University (LSU)'
-const lsuEducation = `${university} · Computer Science, Software Engineering.`
+const education: Entry = {
+  title: 'Education',
+  detail: `${university} · Computer Science, Software Engineering concentration.`,
+  note: 'Expected graduation: May 2030 · Current GPA: 4.0',
+}
 
 export const sections: Record<SectionId, Section> = {
   about: {
     label: 'About Me',
     entries: [
       { title: 'Introduction', detail: profile.introduction },
-      { title: 'Education', detail: lsuEducation },
-      { title: 'Career interests', detail: 'Software engineering and building interactive software.' },
-      { title: 'Career goals', detail: 'Specific roles and longer-term ambitions will be added here.', pending: true },
+      education,
+      { title: 'Career interests', detail: 'Software engineering, full-stack development, backend engineering, cloud infrastructure, and artificial intelligence and machine learning.' },
+      { title: 'Career goals', detail: 'I want to become a software engineer who builds useful, reliable, and scalable applications while continuously learning and growing as a developer.' },
+      { title: 'Availability', detail: 'Seeking paid Summer 2027 software engineering internships. Available May 10–August 13, 2027. Open to relocation and remote opportunities.' },
     ],
   },
   projects: {
     label: 'Projects',
-    entries: [{
-      title: 'Alex Pham — VOL. I: ORIGINS',
-      detail: 'An interactive portfolio that pairs a Phaser RPG town with a conventional portfolio view. Both experiences use the same information.',
-      note: 'React · TypeScript · Phaser · Vite',
-    }],
+    entries: [
+      {
+        title: 'InternTrack AI',
+        detail: 'A full-stack web app for keeping track of internship applications in one place.',
+        tags: ['React', 'FastAPI', 'PostgreSQL', 'Docker', 'Nginx'],
+        link: { label: 'Open InternTrack AI', href: 'https://interntrack-ai.com' },
+      },
+      { title: 'Volume Mixer', detail: 'A macOS utility for adjusting the volume of individual applications, built with SwiftUI and Core Audio.' },
+      { title: 'Clipboard History', detail: 'A macOS clipboard manager that keeps a persistent history of copied text and images.' },
+      { title: 'Handwritten Digit Classifier', detail: 'A Python machine learning project that uses MNIST and lets users try handwritten-digit recognition interactively.' },
+      { title: 'MathLens', detail: 'An experimental tool that combines computer vision, OCR, and symbolic computation to read and solve math in real time.' },
+      { title: 'Agar.io Clone', detail: 'A browser-based recreation of Agar.io.' },
+      {
+        title: 'Origins',
+        detail: 'A Pokémon-inspired personal portfolio with an explorable RPG town and a traditional portfolio view.',
+        tags: ['React', 'TypeScript', 'Phaser', 'Vite'],
+      },
+    ],
   },
   experience: {
     label: 'Experience',
-    entries: [{ title: 'Work Experience', detail: 'Roles, organizations, dates, and contributions will be added here.', pending: true }],
+    entries: [{ title: 'IT support', detail: 'Currently working in IT support.' }],
   },
   education: {
     label: 'Education & Skills',
     entries: [
-      { title: 'Education', detail: lsuEducation },
-      { title: 'Technical Skills', detail: 'React, TypeScript, Phaser, and Vite are used in this portfolio.', note: 'Demonstrated in Origins' },
-      { title: 'Additional skills', detail: 'Other languages, tools, and coursework will be added here.', pending: true },
+      education,
+      { title: 'Languages', detail: '', tags: ['Java', 'Python', 'Swift', 'JavaScript', 'TypeScript'] },
+      { title: 'Frameworks', detail: '', tags: ['React', 'FastAPI', 'SwiftUI', 'Phaser'] },
+      { title: 'Tools and technologies', detail: '', tags: ['Git', 'GitHub', 'Docker', 'PostgreSQL', 'Nginx', 'Linux', 'Vite'] },
     ],
   },
   achievements: {
     label: 'Achievements',
     entries: [{ title: 'Accomplishments and certifications', detail: 'Confirmed accomplishments and credentials will be listed here.', pending: true }],
   },
-  contact: {
-    label: 'Contact',
-    entries: [{ title: 'Contact Information', detail: 'A contact email and LinkedIn profile will be added here.', pending: true }],
-  },
+  contact: { label: 'Contact', entries: [] },
 }
-
-export const roomNotes = {
-  games: { title: 'Gaming setup', text: 'A gaming PC and two monitors. More about Alex’s gaming interests will be added here.' },
-  basketball: { title: 'Basketball', text: 'A basketball by the bed. More about Alex’s interests outside software will be added here.' },
-  anime: { title: 'Anime prints', text: 'A few anime-inspired prints decorate the room. Favorite series have yet to be added.' },
-} as const
 
 export function resumeDownload() {
   if (profile.resumeUrl) return { href: profile.resumeUrl, filename: 'Alex-Pham-Resume.pdf', draft: false }
   const lines = [
     profile.name, 'Résumé draft — provided details only', profile.headline, '', profile.introduction, '',
-    ...(['education', 'projects'] as const).flatMap((id) => [
+    ...(['education', 'experience', 'projects'] as const).flatMap((id) => [
       sections[id].label,
-      ...sections[id].entries.filter((entry) => !entry.pending).map((entry) => `${entry.title}: ${entry.detail}`),
+      ...sections[id].entries.filter((entry) => !entry.pending).map((entry) =>
+        `${entry.title}: ${[entry.detail, entry.note, entry.tags?.join(', '), entry.link?.href].filter(Boolean).join(' · ')}`),
       '',
     ]),
+    `Email: ${profile.email}`,
     ...profile.links.map((link) => `${link.label}: ${link.href}`),
-    ...(profile.linkedIn ? [`LinkedIn: ${profile.linkedIn}`] : []),
+    `LinkedIn: ${profile.linkedIn}`,
   ]
   return { href: `data:text/plain;charset=utf-8,${encodeURIComponent(lines.join('\n'))}`, filename: 'Alex-Pham-Resume-Draft.txt', draft: true }
 }

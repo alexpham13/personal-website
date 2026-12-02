@@ -68,8 +68,9 @@ export function TownDialogue({ message, onClose, onSection, onTick }: {
       </p>
       <div className="town-dialogue-actions">
         {complete && section && <button type="button" className="town-dismiss" onClick={onClose}>Continue exploring</button>}
-        <button type="button" className="town-next" onClick={advance}>
-          {!complete ? 'Show text' : section ? `View ${sections[section].label}` : last ? 'Close' : 'Continue'}
+        {complete && section && <button type="button" className="town-view" onClick={advance}>View {sections[section].label}</button>}
+        <button type="button" className="town-next" onClick={advance}
+          aria-label={!complete ? 'Show text' : section ? `View ${sections[section].label}` : last ? 'Close dialogue' : 'Continue'}>
           {complete && <span className="town-next-arrow" aria-hidden="true" />}
         </button>
       </div>

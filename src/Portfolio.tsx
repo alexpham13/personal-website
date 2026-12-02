@@ -15,8 +15,8 @@ function ProfileLinks() {
   return (
     <ul className="profile-links">
       {profile.links.map(({ label, href }) => <li key={label}><a href={href}>{label}</a></li>)}
-      {profile.email && <li><a href={`mailto:${profile.email}`}>Email</a></li>}
-      <li>{profile.linkedIn ? <a href={profile.linkedIn}>LinkedIn</a> : <span>LinkedIn · pending</span>}</li>
+      <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+      <li><a href={profile.linkedIn}>LinkedIn</a></li>
     </ul>
   )
 }
@@ -31,15 +31,19 @@ export function ResumeLink({ className }: { className?: string }) {
 export function PortfolioContent({ section }: { section: SectionId }) {
   return (
     <>
-      <ul className="portfolio-entries">
+      {section !== 'contact' && <ul className="portfolio-entries">
         {sections[section].entries.map((entry) => (
           <li key={entry.title}>
             <h3>{entry.title}</h3>
-            <p>{entry.detail}</p>
+            {entry.detail && <p>{entry.detail}</p>}
             {entry.note && <p className="entry-note">{entry.note}</p>}
+            {entry.tags && <ul className="portfolio-tags" aria-label={entry.title}>
+              {entry.tags.map((tag) => <li key={tag}>{tag}</li>)}
+            </ul>}
+            {entry.link && <a className="portfolio-project-link" href={entry.link.href}>{entry.link.label}</a>}
           </li>
         ))}
-      </ul>
+      </ul>}
       {section === 'contact' && <ProfileLinks />}
     </>
   )
