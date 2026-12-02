@@ -1,0 +1,28 @@
+:root {
+  font-family: 'Courier New', monospace;
+  color: #fff0d0;
+  background: #211b34;
+  color-scheme: dark;
+  font-synthesis: none;
+  --cream: #fff0d0;
+  --gold: #ffd092;
+  --ink: #211b34;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible { outline: 2px solid var(--cream); outline-offset: 5px; }
+::selection { background: var(--gold); color: var(--ink); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
