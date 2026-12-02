@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { buildingIntroductions } from './game/dialogues'
 import { GameCanvas } from './game/GameCanvas'
-import { createSoundtrack, playStartupCue } from './game/sound'
+import { createSoundtrack, playStartupCue, playTextTick } from './game/sound'
 import { PixelLetters, PixelTitle } from './PixelTitle'
 import { TownDialogue } from './TownDialogue'
 import { GameMenu, type Panel } from './GameMenu'
@@ -10,6 +11,7 @@ import type { Dialogue, Direction, GameBridge, SceneEntry, SceneName } from './g
 import './App.css'
 
 type Transition = { phase: 'closing' | 'opening'; scene: SceneName; entry: SceneEntry; fade: boolean }
+const buildingIntroByScene: Partial<Record<SceneName, Dialogue>> = { house: buildingIntroductions.house }
 const sceneTitles = { world: 'Origins Town', house: 'My House · First Floor', bedroom: 'My House · Bedroom' }
 
 function allowIntro() {
@@ -35,6 +37,7 @@ function App() {
   const worldHeading = useRef<HTMLHeadingElement>(null)
   const previousScene = useRef(scene)
   const skipped = useRef(false)
+  const introducedBuildings = useRef(new Set<SceneName>())
 
   function skipIntro() {
     skipped.current = true
@@ -133,6 +136,12 @@ function App() {
       setScene(transition.scene)
       setTransition({ ...transition, phase: 'opening' })
     } else {
+      const destination = transition.scene
+      const welcome = buildingIntroByScene[destination]
+      if (welcome && !introducedBuildings.current.has(destination)) {
+        introducedBuildings.current.add(destination)
+        setDialogue(welcome)
+      }
       setTransition(null)
     }
   }
@@ -143,9 +152,9 @@ function App() {
     if (scene === 'title' && intro) return
     previousScene.current = scene
     skipped.current = false
-    if (scene !== 'title') worldHeading.current?.focus()
-    else startButton.current?.focus()
-  }, [scene, transition, intro, portfolio])
+    if (scene === 'title') startButton.current?.focus()
+    else if (!dialogue) worldHeading.current?.focus()
+  }, [scene, transition, intro, portfolio, dialogue])
 
   useEffect(() => () => {
     void audio.current?.close()
@@ -196,9 +205,26 @@ function App() {
           <header className="town-banner">
             <h1 ref={worldHeading} tabIndex={-1}>{sceneTitles[scene]}</h1>
           </header>
+          <button type="button" className="town-menu-button" aria-haspopup="dialog" aria-keyshortcuts="Escape"
+            onClick={() => {
+              touch.current.direction = null
+              setDialogue(null)
+              setPanel('menu')
+            }} disabled={!!transition}>
+            <span className="town-menu-icon" aria-hidden="true"><i /><i /><i /></span>
+            MENU
+          </button>
           {dialogue && (
             <TownDialogue
+              key={dialogue.title}
               message={dialogue}
+              onSection={(section) => {
+                setDialogue(null)
+                setPanel(section)
+              }}
+              onTick={sound ? () => {
+                if (audio.current?.state === 'running') playTextTick(audio.current)
+              } : undefined}
               onClose={() => {
                 setDialogue(null)
                 worldHeading.current?.focus()
@@ -212,13 +238,10 @@ function App() {
         {scene !== 'title' && (
           <>
             <button className="back-button" onClick={() => travel('title')} disabled={!!transition}>Back to title</button>
-            <button className="back-button town-menu-button" onClick={() => {
-              touch.current.direction = null
-              setDialogue(null)
-              setPanel('menu')
-            }} disabled={!!transition}>MENU</button>
-            <p className="town-hint">Move <kbd>WASD</kbd> / Arrows · <kbd>E</kbd> / <kbd>Space</kbd>
-              {nearby ? ` · ${nearby}` : ' to interact'}</p>
+            <p className="town-hint">
+              {nearby ? <><kbd>[E]</kbd> {nearby}</>
+                : <><kbd>WASD</kbd><span className="town-hint-extra"> / Arrows</span> · <kbd>E</kbd><span className="town-hint-extra"> / Space</span></>}
+            </p>
           </>
         )}
         {soundAvailable && (

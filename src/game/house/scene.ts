@@ -33,8 +33,24 @@ export function makeHouseScene(key: HouseScene, viewport: HTMLElement, bridge: G
       collision.putTilesAt(room.collision, 0, 0).setVisible(false)
       collision.setCollision(9)
 
+      const trim = this.add.graphics()
+      trim.fillStyle(0x795044).fillRect(32, 45, ROOM_WIDTH - 64, 3)
+      trim.fillStyle(0xd29b71).fillRect(32, 45, ROOM_WIDTH - 64, 1)
+      const furnitureShadows = this.add.graphics().setDepth(2)
       for (const item of room.props) {
+        if (item.hit) {
+          const width = item.hit[0]
+          const x = item.x - Math.floor(width / 2)
+          furnitureShadows.fillStyle(0x604139, .23)
+            .fillRect(x, item.y - 3, width, 5).fillRect(x + 2, item.y + 2, width - 4, 2)
+        }
         this.add.image(item.x, item.y, OBJECTS, item.frame).setOrigin(.5, 1).setDepth(item.floor ? 1 : item.y)
+      }
+      for (const note of room.notes) {
+        const paper = this.add.graphics().setPosition(note.x, note.y).setDepth(note.depth + .1)
+        paper.fillStyle(0x593c39).fillRect(-6, -3, 12, 7)
+        paper.fillStyle(0xffe6a8).fillRect(-5, -3, 10, 5)
+        paper.fillStyle(0xb78a60).fillRect(-2, -2, 5, 1).fillRect(-3, 0, 5, 1)
       }
       const shadow = this.add.graphics().setDepth(2)
         .fillStyle(0x654337, .42).fillRect(-7, -2, 14, 3).fillRect(-5, 1, 10, 2)

@@ -13,6 +13,8 @@ type ProfileLink = { label: string; href: string }
 export const profile = {
   name: 'Alex Pham',
   series: 'VOL. I — ORIGINS',
+  professionalSubtitle: 'Software engineering student',
+  availability: null as string | null,
   headline: 'Computer science at LSU, with a focus on software engineering.',
   introduction: 'I’m Alex Pham. I’m interested in software engineering, and I built Origins to share my work and give visitors a feel for how I approach a project.',
   links: [
@@ -23,7 +25,8 @@ export const profile = {
   resumeUrl: null as string | null,
 }
 
-const lsuEducation = 'Louisiana State University (LSU) · Computer Science, Software Engineering.'
+export const university = 'Louisiana State University (LSU)'
+const lsuEducation = `${university} · Computer Science, Software Engineering.`
 
 export const sections: Record<SectionId, Section> = {
   about: {

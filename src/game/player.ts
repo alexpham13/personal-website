@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { addInteractionMarkers } from './interactionMarkers'
 import { sections } from '../portfolioData'
 import type { Direction, GameBridge, Landmark } from './runtime'
 
@@ -50,13 +51,17 @@ export function addPlayer(
     return closest
   }
 
-  function interact() {
-    const landmark = nearestLandmark()
+  function interact(landmark = nearestLandmark()) {
     if (landmark) {
       heldKeys.clear()
       bridge.interact(landmark.action)
     }
   }
+
+  const updateMarkers = landmarks.some((landmark) => landmark.marker)
+    ? addInteractionMarkers(scene, landmarks, (target) => {
+      if (bridge.enabled() && Math.hypot(target.x - x, target.y - y) < 27) interact(target)
+    }) : undefined
 
   function updatePrompt(landmark?: Landmark) {
     const action = landmark?.action
@@ -83,7 +88,7 @@ export function addPlayer(
 
   const onKeyUp = (event: KeyboardEvent) => heldKeys.delete(event.key.toLowerCase())
   const clear = () => heldKeys.clear()
-  const update = (_time: number, delta: number) => {
+  const update = (time: number, delta: number) => {
     const touch = bridge.touch()
     let direction: Direction | undefined
     if (bridge.enabled()) {
@@ -113,7 +118,10 @@ export function addPlayer(
     walkingTime = moving ? walkingTime + delta : 0
     const frame = moving ? 1 + Math.floor(walkingTime / STEP_MS) % 3 : 0
     hero.setPosition(Math.round(x), Math.round(y)).setDepth(Math.round(y) + .5).setFrame(facing * 4 + frame)
-    updatePrompt(bridge.enabled() ? nearestLandmark() : undefined)
+    const enabled = bridge.enabled()
+    const selected = enabled ? nearestLandmark() : undefined
+    updatePrompt(selected)
+    updateMarkers?.(selected, time, enabled)
   }
 
   window.addEventListener('keydown', onKeyDown)

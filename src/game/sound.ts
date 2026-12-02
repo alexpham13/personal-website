@@ -49,3 +49,17 @@ export function playStartupCue(context: AudioContext) {
     }
   }
 }
+
+export function playTextTick(context: AudioContext) {
+  const time = context.currentTime
+  const tone = context.createOscillator()
+  const gain = context.createGain()
+  tone.type = 'triangle'
+  tone.frequency.value = 520
+  gain.gain.setValueAtTime(.011, time)
+  gain.gain.exponentialRampToValueAtTime(.0001, time + .035)
+  tone.connect(gain).connect(context.destination)
+  tone.start(time)
+  tone.stop(time + .038)
+  tone.onended = () => { tone.disconnect(); gain.disconnect() }
+}
