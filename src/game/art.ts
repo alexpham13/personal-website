@@ -126,25 +126,3 @@ function drawCabin(ctx: CanvasRenderingContext2D, x: number, y: number) {
   pixel(ctx, '#bc7259', x + 7, y - 10, 1, 5)
   pixel(ctx, '#f7ac70', x + 25, y - 9, 4, 4)
 }
-
-export function drawWorld(ctx: CanvasRenderingContext2D) {
-  const rand = randomizer(115)
-  pixel(ctx, '#52735a', 0, 0, WIDTH, HEIGHT)
-  for (let y = 0; y < HEIGHT; y += 8) {
-    for (let x = 0; x < WIDTH; x += 8) {
-      if (rand() < .57) pixel(ctx, rand() < .5 ? '#5e7d60' : '#46644f', x + 2, y + 3, 3, 1)
-    }
-  }
-  pixel(ctx, '#8d785f', 205, 0, 66, HEIGHT)
-  pixel(ctx, '#b49b74', 209, 0, 58, HEIGHT)
-  for (let i = 0; i < 140; i++) {
-    pixel(ctx, i % 2 ? '#a38b69' : '#c5a980', 211 + Math.floor(rand() * 52), Math.floor(rand() * HEIGHT), 2)
-  }
-  for (let row = 0; row < 5; row++) {
-    for (let col = 0; col < 15; col++) {
-      const x = col * 34 + (row % 2) * 13
-      if (x < 191 || x > 288) pine(ctx, x, 31 + row * 43 + Math.floor(rand() * 13), 24 + Math.floor(rand() * 18), '#2d4d44', '#416251')
-    }
-  }
-  drawCabin(ctx, 283, 116)
-}

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { GameCanvas, type SceneName } from './game/GameCanvas'
 import { createSoundtrack, playStartupCue } from './game/sound'
 import { PixelLetters, PixelTitle } from './PixelTitle'
+import { TownDialogue } from './TownDialogue'
+import type { Dialogue } from './game/town/map'
 import './App.css'
 
 type Transition = 'closing' | 'opening' | null
@@ -11,6 +13,7 @@ function allowIntro() {
 
 function App() {
   const [scene, setScene] = useState<SceneName>('title')
+  const [dialogue, setDialogue] = useState<Dialogue | null>(null)
   const [transition, setTransition] = useState<Transition>(null)
   const [intro, setIntro] = useState(allowIntro)
   const playingIntro = scene === 'title' && intro && !transition
@@ -42,7 +45,10 @@ function App() {
   }, [])
 
   function changeScene() {
-    if (!transition) setTransition('closing')
+    if (!transition) {
+      setDialogue(null)
+      setTransition('closing')
+    }
   }
 
   useEffect(() => {
@@ -112,8 +118,12 @@ function App() {
 
   return (
     <main className={`quest quest--${scene}${scene === 'title' && intro ? ' intro' : ''}${playingIntro ? ' intro--playing' : ''}`}>
-      <GameCanvas scene={scene} />
-      <div className="screen-frame" aria-hidden="true" />
+      <GameCanvas scene={scene} town={{
+        open: setDialogue,
+        dialogueActive: () => dialogue !== null,
+        enabled: () => scene === 'world' && transition === null,
+      }} />
+      {scene === 'title' && <div className="screen-frame" aria-hidden="true" />}
       {scene === 'title' ? (
         <div className="title-screen" inert={intro}>
           <PixelTitle />
@@ -127,14 +137,29 @@ function App() {
           </button>
         </div>
       ) : (
-        <section className="dialogue" aria-labelledby="world-title">
-          <h1 id="world-title" ref={worldHeading} tabIndex={-1}>The Trailhead</h1>
-          <p>The world is under construction. Check back for the next chapter.</p>
-          <button className="back-button" onClick={changeScene} disabled={!!transition}>Back to title</button>
-        </section>
+        <>
+          <header className="town-banner">
+            <h1 ref={worldHeading} tabIndex={-1}>Origins Town</h1>
+          </header>
+          {dialogue && (
+            <TownDialogue
+              message={dialogue}
+              onClose={() => {
+                setDialogue(null)
+                worldHeading.current?.focus()
+              }}
+            />
+          )}
+        </>
       )}
       <footer className="controls" inert={scene === 'title' && intro}>
         {scene === 'title' && <p className="key-hint"><kbd>Enter</kbd><span> or </span><kbd>Space</kbd></p>}
+        {scene === 'world' && (
+          <>
+            <button className="back-button" onClick={changeScene} disabled={!!transition}>Back to title</button>
+            <p className="town-hint">Move <kbd>WASD</kbd> / Arrows · Read <kbd>E</kbd> / <kbd>Space</kbd></p>
+          </>
+        )}
         {soundAvailable && (
           <button className="sound-button" onClick={toggleSound} aria-label="Background music" aria-pressed={sound}>
             <span className={`sound-icon ${sound ? 'sound-icon--on' : ''}`} aria-hidden="true">

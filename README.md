@@ -33,6 +33,10 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 
 ## Opening cinematic
 
-The title scene uses the supplied seated portrait, cropped and sampled with nearest-neighbor scaling. The camera stays fixed. CSS coordinates the 2.5-second production card and title fades while Phaser animates grass, stars, and water.
+The title scene uses the supplied seated portrait. CSS coordinates the fixed-camera 2.5-second production card and title fades while Phaser animates grass, stars, and water.
 
-The supplied player art is stored in `src/assets/characters/player.png` as a 4×4 Phaser sheet with 24×34-pixel cells. Rows face down, left, right, and up. The first column is idle and the remaining columns are walking poses. Every frame uses the same foot baseline. Move in the Trailhead with WASD or the arrow keys.
+## Origins Town
+
+Move with WASD or the arrow keys. Face a doorway or sign and press E or Space to read. The first press during a dialogue reveals the remaining text and the next closes the box. Escape also closes it.
+
+The original 16×16 terrain sheet and original compact object atlas live under `src/assets/town/`. The town layout, collision tiles, and temporary dialogue sit in `src/game/town/map.ts`. Phaser uses four tilemap layers and sorts the player and upright objects by their ground position. The supplied player sheet remains in `src/assets/characters/player.png`.

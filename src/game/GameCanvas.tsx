@@ -1,33 +1,38 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import Phaser from 'phaser'
-import { drawTitle, drawWorld, HEIGHT, WIDTH } from './art'
+import { drawTitle, HEIGHT, WIDTH } from './art'
 import { addTitleCinematic } from './titleCinematic'
-import { addPlayer } from './player'
+import { makeTownScene, type TownBridge } from './town/scene'
 
 export type SceneName = 'title' | 'world'
 
-function makeScene(key: SceneName, draw: typeof drawTitle, viewport: HTMLElement) {
+function makeTitleScene(viewport: HTMLElement) {
+  const key = 'title'
   return {
     key,
     create(this: Phaser.Scene) {
+      this.scale.resize(WIDTH, HEIGHT)
+      this.cameras.main.setSize(WIDTH, HEIGHT)
       if (!this.textures.exists(key)) {
         const landscape = this.textures.createCanvas(key, WIDTH, HEIGHT)
         if (landscape) {
-          draw(landscape.context)
+          drawTitle(landscape.context)
           landscape.refresh()
         }
       }
       this.add.image(0, 0, key).setOrigin(0)
 
-      if (key === 'title') addTitleCinematic(this, viewport)
-      else addPlayer(this, viewport)
+      addTitleCinematic(this, viewport)
     },
   }
 }
 
-export function GameCanvas({ scene }: { scene: SceneName }) {
+export function GameCanvas({ scene, town }: { scene: SceneName; town: TownBridge }) {
   const host = useRef<HTMLDivElement>(null)
   const game = useRef<Phaser.Game | null>(null)
+  const townBridge = useRef(town)
+
+  useLayoutEffect(() => { townBridge.current = town }, [town])
 
   useEffect(() => {
     if (!host.current) return
@@ -40,7 +45,11 @@ export function GameCanvas({ scene }: { scene: SceneName }) {
       pixelArt: true,
       input: { keyboard: false, mouse: false, touch: false, gamepad: false },
       audio: { noAudio: true },
-      scene: [makeScene('title', drawTitle, parent), makeScene('world', drawWorld, parent)],
+      scene: [makeTitleScene(parent), makeTownScene(parent, {
+        open: (dialogue) => townBridge.current.open(dialogue),
+        dialogueActive: () => townBridge.current.dialogueActive(),
+        enabled: () => townBridge.current.enabled(),
+      })],
     })
     game.current = instance
 

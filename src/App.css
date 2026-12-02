@@ -179,29 +179,91 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
 .sound-icon--on i:nth-child(2) { height: 11px; }
 .sound-icon--on i:nth-child(3) { height: 7px; }
 
-.dialogue {
-  position: absolute;
-  inset-inline: 0;
-  bottom: clamp(74px, 14vh, 140px);
-  width: min(calc(100% - 56px), 33rem);
-  margin-inline: auto;
-  padding: clamp(15px, 4vw, 25px);
-  border: 3px solid #f4bc87;
-  background: #242037;
-  box-shadow: inset 0 0 0 3px #ffedcf1f, 0 6px 20px #13272580;
+.quest--world {
+  background: #344f44;
 }
 
-.dialogue h1 { margin: 0; color: var(--gold); font-size: clamp(1.3rem, 4vw, 1.8rem); }
-.dialogue h1:focus { outline: none; }
-.dialogue p { margin: 10px 0 12px; line-height: 1.4; }
-.back-button {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid #ffedcf65;
-  color: var(--cream);
-  background: #3e3048;
+.quest--world .landscape canvas { object-position: center; }
+
+.town-banner {
+  position: absolute;
+  top: clamp(10px, 2vw, 18px);
+  left: clamp(10px, 2vw, 18px);
+  padding: 6px 9px;
+  color: #f8e5b0;
+  background: #304a42;
+  border: 2px solid #e2ca90;
+  box-shadow: 2px 2px #263b35;
 }
-.back-button:hover { background: #563e59; }
+
+.town-banner h1 {
+  font-size: .875rem;
+  margin: 0;
+  letter-spacing: .035em;
+}
+
+.town-banner h1:focus, .town-dialogue:focus { outline: none; }
+
+.quest--world .controls {
+  inset-inline: clamp(10px, 2vw, 18px);
+  bottom: max(10px, env(safe-area-inset-bottom));
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.town-hint, .back-button, .quest--world .sound-button {
+  color: #f8e5b0;
+  background: #304a42;
+  border: 2px solid #e2ca90;
+}
+
+.town-hint {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: .75rem;
+  text-align: center;
+}
+
+.town-hint kbd { background: none; border: 0; padding: 0; font-weight: bold; }
+
+.back-button, .quest--world .sound-button {
+  min-height: 34px;
+  padding: 0 7px;
+  font-size: .75rem;
+}
+.back-button:hover, .quest--world .sound-button:hover { background: #446154; }
+
+.town-dialogue {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  bottom: max(54px, calc(env(safe-area-inset-bottom) + 44px));
+  width: min(calc(100% - 34px), 40rem);
+  margin-inline: auto;
+  padding: 14px 18px;
+  border: 4px solid #344942;
+  background: #fff0c7;
+  color: #253831;
+  box-shadow: inset 0 0 0 2px #bb9961, 0 0 0 2px #f2d998, 4px 5px #3a503f;
+}
+
+.town-dialogue h2 { margin: 0; font-size: 1.05rem; }
+.town-dialogue-text { margin: 8px 0; min-height: 2.75em; line-height: 1.4; }
+.town-next {
+  display: block;
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 9px;
+  color: #fff0c7;
+  border: 2px solid #66785d;
+  background: #304a42;
+}
+
+@media (max-width: 480px) {
+  .quest--world .controls { flex-wrap: wrap; }
+  .town-hint { order: 1; width: 100%; }
+  .town-dialogue { bottom: max(90px, calc(env(safe-area-inset-bottom) + 80px)); }
+}
 
 .shutter {
   z-index: 2;
