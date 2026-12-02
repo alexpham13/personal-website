@@ -6,7 +6,11 @@ export const buildingIntroductions = {
     text: 'Hey, welcome in! I left a little intro on the reading stand.',
     pages: ['My room’s upstairs. Feel free to look around.'],
   },
-  lab: { title: 'Developer Lab', text: 'See what Alex has been building.' },
+  lab: {
+    title: 'Developer Lab',
+    text: 'Welcome to my Developer Lab! This is where my random ideas turn into actual software.',
+    pages: ["Explore the workstations to see what I've been building!"],
+  },
   office: { title: 'Office', text: 'This is where Alex’s work experience is shared.' },
   university: { title: 'University', text: 'Explore Alex’s education and technical skills.' },
   postOffice: { title: 'Post Office', text: 'Find ways to get in touch with Alex.' },

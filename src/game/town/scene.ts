@@ -3,8 +3,9 @@ import terrainSheet from '../../assets/town/terrain.png'
 import objectSheet from '../../assets/town/objects.png'
 import playerSheet from '../../assets/characters/player.png'
 import type { GameBridge } from '../runtime'
+import { drawLabExterior } from '../lab/art'
 import { addPlayer } from '../player'
-import { COLUMNS, makeTownData, ROWS, TILE, TOWN_HEIGHT, TOWN_WIDTH, SPAWN } from './map'
+import { COLUMNS, LAB_DOOR, makeTownData, ROWS, TILE, TOWN_HEIGHT, TOWN_WIDTH, SPAWN } from './map'
 import { addNameplate, drawAmbient, drawTerrain, propShadow } from './scenery'
 
 const GROUND = 'origins-ground'
@@ -54,11 +55,21 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
       }
 
       const shadows = this.add.graphics().setDepth(.5)
+      const labTextures = [0, 1, 2].map((phase) => {
+        const key = `developer-lab-exterior-${phase}`
+        if (!this.textures.exists(key)) {
+          const texture = this.textures.createCanvas(key, 80, 80)!
+          drawLabExterior(texture.context, phase)
+          texture.refresh()
+        }
+        return key
+      })
+      const exterior = this.add.image(LAB_DOOR.x, LAB_DOOR.y, labTextures[1]).setOrigin(.5, 1).setDepth(LAB_DOOR.y)
       const fountains: Phaser.GameObjects.Image[] = []
       for (const prop of data.props) {
         propShadow(shadows, prop)
         if (prop.label) addNameplate(this, prop)
-        if (!prop.label || prop.frame !== 12) {
+        if (prop.frame !== 1 && (!prop.label || prop.frame !== 12)) {
           const object = this.add.image(prop.x, prop.y, PROPS, prop.frame).setOrigin(.5, 1).setDepth(prop.y)
           if (prop.frame === 8) fountains.push(object)
         }
@@ -95,11 +106,21 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
         },
       })
 
+      let dishPhase = 0
+      this.time.addEvent({ delay: 760, loop: true, callback: () => {
+        if (motion.matches) return
+        dishPhase = (dishPhase + 1) % 4
+        exterior.setTexture(labTextures[[1, 2, 1, 0][dishPhase]])
+      } })
+
       const hero = this.add.image(0, 0, PLAYER, 12).setOrigin(.5, 33 / 34)
-      const outsideHouse = bridge.entry() === 'house-door'
+      const entry = bridge.entry()
+      const spawn = entry === 'house-door' ? { x: 120, y: 155, facing: 0 as const }
+        : entry === 'lab-door' ? { x: LAB_DOOR.x, y: LAB_DOOR.y + 13, facing: 0 as const }
+        : { ...SPAWN, facing: 3 as const }
       addPlayer(this, hero, collision, data.landmarks, bridge, {
         width: TOWN_WIDTH, height: TOWN_HEIGHT,
-        spawn: outsideHouse ? { x: 120, y: 155, facing: 0 } : { ...SPAWN, facing: 3 },
+        spawn,
       })
       const heroShadow = this.add.graphics().setDepth(.75)
         .fillStyle(0x2f4638, .32).fillRect(-7, -2, 15, 4).fillRect(-4, 2, 13, 2)

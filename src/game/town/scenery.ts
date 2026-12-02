@@ -47,14 +47,29 @@ export function addNameplate(scene: Phaser.Scene, { x, y, label }: Prop) {
   plate.fillStyle(0xa97745).fillRect(left + 1, top + 1, width - 2, height - 2)
   plate.fillStyle(0xcd9f60).fillRect(left + 2, top + 2, width - 4, 1)
   plate.fillStyle(0x493c2d).fillRect(left + 2, top + 3, width - 4, height - 5)
-  plate.fillStyle(0xffe4a4)
+  drawPixelLabel(plate, x, top + 4, lines, 0xffe4a4)
+}
+
+export function addLabNameplate(scene: Phaser.Scene, x: number, y: number, lines: readonly string[]) {
+  const width = Math.max(...lines.map((line) => line.length)) * 4 + 5
+  const height = lines.length * 7 + 2
+  const left = x - Math.floor(width / 2)
+  const plate = scene.add.graphics().setDepth(y - 4)
+  plate.fillStyle(0x6d8796, .42).fillRect(left + 1, y + 1, width, height)
+  plate.fillStyle(0x31475a).fillRect(left, y, width, height)
+  plate.fillStyle(0x637c8b).fillRect(left + 1, y + 1, width - 2, 1)
+  drawPixelLabel(plate, x, y + 2, lines, 0xf0edde)
+}
+
+function drawPixelLabel(plate: Phaser.GameObjects.Graphics, x: number, y: number, lines: readonly string[], color: number) {
+  plate.fillStyle(color)
   for (const [row, line] of lines.entries()) {
     const start = x - Math.floor((line.length * 4 - 1) / 2)
     for (const [i, letter] of [...line].entries()) {
-      const glyph = FONT[letter]
+      const glyph = letter === '.' ? [0, 0, 0, 0, 2] : FONT[letter]
       glyph?.forEach((bits, dy) => {
         for (let dx = 0; dx < 3; dx++) {
-          if (bits & (1 << (2 - dx))) plate.fillRect(start + i * 4 + dx, top + 4 + row * 7 + dy, 1, 1)
+          if (bits & (1 << (2 - dx))) plate.fillRect(start + i * 4 + dx, y + row * 7 + dy, 1, 1)
         }
       })
     }

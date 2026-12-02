@@ -10,9 +10,11 @@ export const SPAWN = { x: 288, y: 438 }
 
 export type Prop = { frame: number; x: number; y: number; solid?: readonly [number, number]; label?: string }
 
+export const LAB_DOOR = { x: 288, y: 94 }
+
 const locations = [
   [0, 120, 134, 'My House', 'This is Alex’s home. Get to know him and the hobbies he enjoys outside of software.'],
-  [1, 288, 94, 'Developer Lab', 'This is where Alex’s software projects will be on display.'],
+  [1, LAB_DOOR.x, LAB_DOOR.y, 'Developer Lab', 'This is where Alex’s software projects will be on display.'],
   [2, 456, 134, 'Office', 'This stop will be home to Alex’s work experience.'],
   [3, 120, 239, 'University', 'Come here to learn about Alex’s education and technical skills.'],
   [4, 120, 410, 'Post Office', 'Find Alex’s email, GitHub, and LinkedIn in the Contact menu.'],
@@ -24,9 +26,10 @@ const props: Prop[] = locations.map(([frame, x, y]) => ({
 }))
 const landmarks: Landmark[] = locations.map(([frame, x, y, title, text]) => ({
   x, y: y - 4,
-  prompt: frame === 0 ? 'Enter My House' : undefined,
+  prompt: frame === 0 ? 'Enter My House' : frame === 1 ? 'Enter Developer Lab' : undefined,
   action: frame === 0
     ? { kind: 'travel', scene: 'house', entry: 'default' }
+    : frame === 1 ? { kind: 'travel', scene: 'lab', entry: 'default' }
     : { kind: 'dialogue', message: { title, text } },
 }))
 

@@ -680,3 +680,7 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
 @media (prefers-reduced-motion: reduce) {
   .wordmark-button:not(:disabled) .letters, .wordmark-note svg, .story-panel { animation: none; }
 }
+
+.story-panel--project { width: min(32rem, calc(100% - 2rem)); }
+.story-project-tech { display: flex; flex-wrap: wrap; gap: .25rem .4rem; list-style: none; padding: 0; margin: .7rem 0 0; }
+.story-project-tech li { background: #ebd7aa; color: #394c3e; padding: .12rem .35rem; font-size: 1.05rem; }

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { profile, resumeDownload, sectionIds, sections, type SectionId } from './portfolioData'
+import { ProjectLinks } from './ProjectLinks'
 import './Portfolio.css'
 
 const headings: Record<SectionId, string> = {
@@ -40,7 +41,7 @@ export function PortfolioContent({ section }: { section: SectionId }) {
             {entry.tags && <ul className="portfolio-tags" aria-label={entry.title}>
               {entry.tags.map((tag) => <li key={tag}>{tag}</li>)}
             </ul>}
-            {entry.link && <a className="portfolio-project-link" href={entry.link.href}>{entry.link.label}</a>}
+            <ProjectLinks repository={entry.repository} demo={entry.link?.href} />
           </li>
         ))}
       </ul>}

@@ -1,13 +1,14 @@
-import type { SectionId } from '../portfolioData'
+import type { LabProjectId, SectionId } from '../portfolioData'
 
-export type SceneName = 'title' | 'world' | 'house' | 'bedroom'
+export type SceneName = 'title' | 'world' | 'house' | 'bedroom' | 'lab'
 export type GameplayScene = Exclude<SceneName, 'title'>
-export type SceneEntry = 'default' | 'house-door' | 'stairs'
+export type SceneEntry = 'default' | 'house-door' | 'lab-door' | 'stairs'
 export type Direction = 0 | 1 | 2 | 3
-export type Story = { title: string; paragraphs: readonly string[] }
+export type Story = { title: string; paragraphs: readonly string[]; project?: LabProjectId }
 export type Dialogue = { title: string; text: string; pages?: readonly string[]; section?: SectionId; story?: Story }
 type Interaction =
   | { kind: 'dialogue'; message: Dialogue }
+  | { kind: 'story'; story: Story }
   | { kind: 'section'; section: SectionId }
   | { kind: 'travel'; scene: GameplayScene; entry: SceneEntry }
 
