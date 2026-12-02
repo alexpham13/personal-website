@@ -21,10 +21,10 @@ function ProfileLinks() {
   )
 }
 
-export function ResumeLink({ className }: { className?: string }) {
+export function ResumeLink({ className, compact = false }: { className?: string; compact?: boolean }) {
   const resume = resumeDownload()
   return <a className={className} href={resume.href} download={resume.filename}>
-    Download Résumé{resume.draft && <span className="resume-draft"> · draft</span>}
+    {compact ? 'Résumé' : 'Download Résumé'}{resume.draft && <span className="resume-draft"> · draft</span>}
   </a>
 }
 

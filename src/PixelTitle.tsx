@@ -1,3 +1,5 @@
+import type { Ref } from 'react'
+
 const glyphs = {
   A: ['01110', '11011', '11011', '11111', '11011', '11011', '11011'],
   L: ['11000', '11000', '11000', '11000', '11000', '11000', '11111'],
@@ -41,6 +43,19 @@ export function PixelLetters({ text }: { text: string }) {
   )
 }
 
-export function PixelTitle() {
-  return <h1 className="wordmark"><PixelLetters text={title} /></h1>
+export function PixelTitle({ ready, onOpen, buttonRef }: { ready: boolean; onOpen: () => void; buttonRef: Ref<HTMLButtonElement> }) {
+  return (
+    <h1 className="wordmark">
+      <button ref={buttonRef} type="button" className="wordmark-button" disabled={!ready} aria-haspopup="dialog"
+        aria-label="ALEX PHAM — About me" onClick={onOpen}>
+        <PixelLetters text={title} />
+        {ready && <span className="wordmark-note" aria-hidden="true">
+          <svg viewBox="0 0 34 22" fill="none">
+            <path d="M32 3C25 16 15 18 4 15m0 0 8-5m-8 5 7 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          tap me!
+        </span>}
+      </button>
+    </h1>
+  )
 }

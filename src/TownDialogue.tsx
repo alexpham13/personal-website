@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { sections, type SectionId } from './portfolioData'
-import type { Dialogue } from './game/runtime'
+import type { Dialogue, Story } from './game/runtime'
 
-export function TownDialogue({ message, onClose, onSection, onTick }: {
+export function TownDialogue({ message, onClose, onSection, onStory, onTick }: {
   message: Dialogue
   onClose: () => void
   onSection: (section: SectionId) => void
+  onStory: (story: Story) => void
   onTick?: () => void
 }) {
   const pages = [message.text, ...message.pages ?? []]
@@ -19,8 +20,12 @@ export function TownDialogue({ message, onClose, onSection, onTick }: {
   const last = page === pages.length - 1
   const section = last ? message.section : undefined
 
+  const story = last ? message.story : undefined
+  const actionLabel = story ? 'Read note' : section ? `View ${sections[section].label}` : null
+
   function advance() {
     if (!complete) setCount(text.length)
+    else if (story) onStory(story)
     else if (section) onSection(section)
     else if (last) onClose()
     else {
@@ -67,10 +72,10 @@ export function TownDialogue({ message, onClose, onSection, onTick }: {
         {!complete && <span className="town-untyped">{text.slice(count)}</span>}
       </p>
       <div className="town-dialogue-actions">
-        {complete && section && <button type="button" className="town-dismiss" onClick={onClose}>Continue exploring</button>}
-        {complete && section && <button type="button" className="town-view" onClick={advance}>View {sections[section].label}</button>}
+        {complete && actionLabel && <button type="button" className="town-dismiss" onClick={onClose}>Continue exploring</button>}
+        {complete && actionLabel && <button type="button" className="town-view" onClick={advance}>{actionLabel}</button>}
         <button type="button" className="town-next" onClick={advance}
-          aria-label={!complete ? 'Show text' : section ? `View ${sections[section].label}` : last ? 'Close dialogue' : 'Continue'}>
+          aria-label={!complete ? 'Show text' : actionLabel ? 'Open details' : last ? 'Close dialogue' : 'Continue'}>
           {complete && <span className="town-next-arrow" aria-hidden="true" />}
         </button>
       </div>

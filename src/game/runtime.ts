@@ -4,7 +4,8 @@ export type SceneName = 'title' | 'world' | 'house' | 'bedroom'
 export type GameplayScene = Exclude<SceneName, 'title'>
 export type SceneEntry = 'default' | 'house-door' | 'stairs'
 export type Direction = 0 | 1 | 2 | 3
-export type Dialogue = { title: string; text: string; pages?: readonly string[]; section?: SectionId }
+export type Story = { title: string; paragraphs: readonly string[] }
+export type Dialogue = { title: string; text: string; pages?: readonly string[]; section?: SectionId; story?: Story }
 type Interaction =
   | { kind: 'dialogue'; message: Dialogue }
   | { kind: 'section'; section: SectionId }

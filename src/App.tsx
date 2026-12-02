@@ -5,9 +5,11 @@ import { createSoundtrack, playStartupCue, playTextTick } from './game/sound'
 import { PixelLetters, PixelTitle } from './PixelTitle'
 import { TownDialogue } from './TownDialogue'
 import { GameMenu, type Panel } from './GameMenu'
+import { StoryPanel } from './StoryPanel'
+import { profile } from './portfolioData'
 import { Portfolio } from './Portfolio'
 import { TouchControls } from './TouchControls'
-import type { Dialogue, Direction, GameBridge, SceneEntry, SceneName } from './game/runtime'
+import type { Dialogue, Direction, GameBridge, SceneEntry, SceneName, Story } from './game/runtime'
 import './App.css'
 
 type Transition = { phase: 'closing' | 'opening'; scene: SceneName; entry: SceneEntry; fade: boolean }
@@ -25,6 +27,7 @@ function App() {
   const [entry, setEntry] = useState<SceneEntry>('default')
   const [panel, setPanel] = useState<Panel | null>(null)
   const [nearby, setNearby] = useState<string | null>(null)
+  const [story, setStory] = useState<Story | null>(null)
   const [portfolio, setPortfolio] = useState(false)
   const touch = useRef<{ direction: Direction | null; action: number }>({ direction: null, action: 0 })
   const [intro, setIntro] = useState(allowIntro)
@@ -33,6 +36,7 @@ function App() {
   const [soundAvailable, setSoundAvailable] = useState(() => typeof AudioContext !== 'undefined')
   const audio = useRef<AudioContext | null>(null)
   const changingSound = useRef(false)
+  const titleName = useRef<HTMLButtonElement>(null)
   const startButton = useRef<HTMLButtonElement>(null)
   const worldHeading = useRef<HTMLHeadingElement>(null)
   const previousScene = useRef(scene)
@@ -94,13 +98,13 @@ function App() {
       else travel(action.scene, action.entry)
     },
     prompt: setNearby,
-    enabled: () => scene !== 'title' && !transition && !dialogue && !panel,
+    enabled: () => scene !== 'title' && !transition && !dialogue && !panel && !story,
     entry: () => entry,
     touch: () => touch.current,
   }
 
   useEffect(() => {
-    if (transition || portfolio) return
+    if (transition || portfolio || story) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return
       if (scene !== 'title') {
@@ -126,7 +130,7 @@ function App() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [scene, transition, intro, dialogue, panel, portfolio])
+  }, [scene, transition, intro, dialogue, panel, portfolio, story])
 
   function advanceTransition() {
     if (!transition) return
@@ -189,7 +193,8 @@ function App() {
       {scene === 'title' && <div className="screen-frame" aria-hidden="true" />}
       {scene === 'title' ? (
         <div className="title-screen" inert={intro}>
-          <PixelTitle />
+          <PixelTitle buttonRef={titleName} ready={!intro && !transition}
+            onOpen={() => setStory({ title: "Hi, I'm Alex!", paragraphs: profile.titleIntroduction })} />
           <p className="subtitle">VOL. I — ORIGINS</p>
           <button ref={startButton} className="start-button" onClick={() => travel('world')} disabled={!!transition}
             onAnimationEnd={(event) => {
@@ -218,6 +223,10 @@ function App() {
             <TownDialogue
               key={dialogue.title}
               message={dialogue}
+              onStory={(nextStory) => {
+                setDialogue(null)
+                setStory(nextStory)
+              }}
               onSection={(section) => {
                 setDialogue(null)
                 setPanel(section)
@@ -265,10 +274,14 @@ function App() {
           <span>Skip opening</span>
         </button>
       )}
-      {scene !== 'title' && !dialogue && !panel && !transition && (
+      {scene !== 'title' && !dialogue && !panel && !story && !transition && (
         <TouchControls nearby={nearby} move={(direction) => { touch.current.direction = direction }}
           interact={() => { touch.current.action++ }} />
       )}
+      {story && <StoryPanel story={story} showLinks={scene === 'title'} onClose={() => {
+        setStory(null)
+        requestAnimationFrame(() => (scene === 'title' ? titleName.current : worldHeading.current)?.focus())
+      }} />}
       {panel && <GameMenu panel={panel} onSelect={setPanel} onClose={closePanel} />}
       {transition && (
         <div

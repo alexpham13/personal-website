@@ -16,9 +16,33 @@ export const buildingIntroductions = {
 const animeFavorites = 'Attack on Titan is my favorite. I also like Jujutsu Kaisen and a good romance anime.'
 
 export const houseDialogues = {
-  note: { title: 'Reading stand', text: 'Hey, I’m Alex! I study computer science at LSU and like turning random ideas into projects. Stick around if you want to know more.', section: 'about' },
-  books: { title: 'Bookshelf', text: 'I like digging into programming, cloud infrastructure, and machine learning. There’s always something new to try.', section: 'about' },
-  desk: { title: 'Study desk', text: 'I want to build software people can actually use and rely on. I’m working toward becoming a software engineer who can do that well.', section: 'education' },
+  note: {
+    title: 'Reading stand',
+    text: 'I left a note here for anyone who wandered in.',
+    story: {
+      title: 'A note from Alex',
+      paragraphs: [
+        'Hey, I’m Alex! I study computer science at LSU. I like taking a random idea and seeing if I can turn it into something someone would actually use.',
+        'I built this little town so you could get to know me while looking around. Make yourself at home!',
+      ],
+    },
+  },
+  books: {
+    title: 'Bookshelf',
+    text: 'A few subjects I keep coming back to.',
+    story: {
+      title: 'What I’m learning',
+      paragraphs: ['I like digging into programming, cloud infrastructure, and machine learning. My favorite part is getting past the reading and trying an idea out for myself.'],
+    },
+  },
+  desk: {
+    title: 'Study desk',
+    text: 'I wrote down the kind of work I’d like to do.',
+    story: {
+      title: 'At my desk',
+      paragraphs: ['I want to become a software engineer who builds useful, reliable applications. I like the challenge of making something that works as well for someone using it as it does on my own computer.'],
+    },
+  },
   games: { title: 'Gaming setup', text: 'Valorant is my go-to when I’m in the mood for competitive games. I enjoy the teamwork as much as the competition.' },
   basketball: { title: 'Basketball', text: 'I love playing basketball. I’m pass-first, so I’m usually looking for the open teammate before I look for my own shot.' },
   anime: { title: 'Anime prints', text: animeFavorites },

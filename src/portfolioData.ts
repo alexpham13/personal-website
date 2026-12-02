@@ -17,6 +17,11 @@ export const profile = {
   series: 'VOL. I — ORIGINS',
   professionalSubtitle: 'Software engineering student',
   headline: 'Computer science at LSU, with a focus on software engineering.',
+  titleIntroduction: [
+    "I'm a first-year Computer Science student at Louisiana State University, concentrating in Software Engineering.",
+    "I enjoy combining creativity and technology to build things that are both useful and fun. I'm currently working in IT support while exploring full-stack development, cloud computing, and AI.",
+    'Welcome to my little world. Feel free to explore!',
+  ],
   introduction: "Hey! I'm a first-year Computer Science student at LSU concentrating in Software Engineering. I enjoy building things that solve real problems, experimenting with new technologies, and turning random ideas into actual projects. I'm currently working in IT support while exploring full-stack development, cloud infrastructure, and AI/ML.",
   links: [
     { label: 'GitHub', href: 'https://github.com/alexpham13' },
