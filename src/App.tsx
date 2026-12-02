@@ -38,6 +38,7 @@ function App() {
   const changingSound = useRef(false)
   const titleName = useRef<HTMLButtonElement>(null)
   const startButton = useRef<HTMLButtonElement>(null)
+  const portfolioButton = useRef<HTMLButtonElement>(null)
   const worldHeading = useRef<HTMLHeadingElement>(null)
   const previousScene = useRef(scene)
   const skipped = useRef(false)
@@ -76,18 +77,27 @@ function App() {
   }
 
   function openPortfolio() {
+    touch.current.direction = null
+    setPanel(null)
     setPortfolio(true)
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   function playFromPortfolio() {
-    setScene('world')
-    setEntry('default')
+    if (scene === 'title') {
+      setScene('world')
+      setEntry('default')
+    } else {
+      requestAnimationFrame(() => {
+        if (dialogue) document.getElementById('town-dialogue')?.focus({ preventScroll: true })
+        else portfolioButton.current?.focus({ preventScroll: true })
+      })
+    }
     setPortfolio(false)
     if (window.location.hash) {
       history.replaceState(history.state, '', window.location.pathname + window.location.search)
     }
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   const bridge: GameBridge = {
@@ -99,7 +109,7 @@ function App() {
       else travel(action.scene, action.entry)
     },
     prompt: setNearby,
-    enabled: () => scene !== 'title' && !transition && !dialogue && !panel && !story,
+    enabled: () => scene !== 'title' && !portfolio && !transition && !dialogue && !panel && !story,
     entry: () => entry,
     touch: () => touch.current,
   }
@@ -186,9 +196,9 @@ function App() {
     }
   }
 
-  if (portfolio) return <Portfolio onPlay={playFromPortfolio} />
-
   return (
+    <>
+    <div hidden={portfolio}>
     <main className={`quest quest--${scene === 'title' ? 'title' : 'world'}${scene === 'house' || scene === 'bedroom' || scene === 'lab' ? ' quest--inside' : ''}${scene === 'title' && intro ? ' intro' : ''}${playingIntro ? ' intro--playing' : ''}`}>
       <GameCanvas scene={scene} bridge={bridge} />
       {scene === 'title' && <div className="screen-frame" aria-hidden="true" />}
@@ -211,6 +221,9 @@ function App() {
           <header className="town-banner">
             <h1 ref={worldHeading} tabIndex={-1}>{sceneTitles[scene]}</h1>
           </header>
+          <div className="town-header-actions">
+          <button ref={portfolioButton} type="button" className="town-menu-button town-portfolio-button"
+            onClick={openPortfolio} disabled={!!transition}>View Portfolio</button>
           <button type="button" className="town-menu-button" aria-haspopup="dialog" aria-keyshortcuts="Escape"
             onClick={() => {
               touch.current.direction = null
@@ -220,6 +233,7 @@ function App() {
             <span className="town-menu-icon" aria-hidden="true"><i /><i /><i /></span>
             MENU
           </button>
+          </div>
           {dialogue && (
             <TownDialogue
               key={dialogue.title}
@@ -283,7 +297,7 @@ function App() {
         setStory(null)
         requestAnimationFrame(() => (scene === 'title' ? titleName.current : worldHeading.current)?.focus())
       }} />}
-      {panel && <GameMenu panel={panel} onSelect={setPanel} onClose={closePanel} />}
+      {panel && <GameMenu panel={panel} onSelect={setPanel} onClose={closePanel} onPortfolio={openPortfolio} />}
       {transition && (
         <div
           key={transition.phase}
@@ -295,6 +309,9 @@ function App() {
         />
       )}
     </main>
+    </div>
+    {portfolio && <Portfolio onPlay={playFromPortfolio} returning={scene !== 'title'} />}
+    </>
   )
 }
 

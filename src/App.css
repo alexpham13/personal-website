@@ -684,3 +684,21 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
 .story-panel--project { width: min(32rem, calc(100% - 2rem)); }
 .story-project-tech { display: flex; flex-wrap: wrap; gap: .25rem .4rem; list-style: none; padding: 0; margin: .7rem 0 0; }
 .story-project-tech li { background: #ebd7aa; color: #394c3e; padding: .12rem .35rem; font-size: 1.05rem; }
+
+.town-header-actions {
+  position: absolute;
+  top: clamp(10px, 2vw, 18px);
+  right: clamp(10px, 2vw, 18px);
+  display: flex;
+  gap: 6px;
+}
+.town-header-actions .town-menu-button { position: static; }
+.town-portfolio-button { font: 1.2rem/1 VT323, monospace; letter-spacing: 0; }
+.town-banner { max-width: calc(100% - 280px); }
+@media (max-width: 530px) {
+  .town-header-actions .town-menu-button { min-height: 44px; padding-inline: 6px; gap: 4px; }
+  .town-header-actions .town-menu-button:not(.town-portfolio-button) { font-size: .78rem; }
+  .town-portfolio-button { font-size: 1.05rem; }
+  .town-banner { max-width: calc(100% - 202px); }
+  .town-banner h1 { overflow-wrap: anywhere; font-size: .72rem; }
+}

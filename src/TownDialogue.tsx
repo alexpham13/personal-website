@@ -47,7 +47,7 @@ export function TownDialogue({ message, onClose, onSection, onStory, onTick }: {
 
   return (
     <section
-      className="town-dialogue"
+      id="town-dialogue" className="town-dialogue"
       ref={panel}
       tabIndex={-1}
       aria-labelledby="town-speaker"

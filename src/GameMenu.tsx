@@ -4,10 +4,11 @@ import { profile, university, sectionIds, sections, type SectionId } from './por
 
 export type Panel = 'menu' | SectionId
 
-export function GameMenu({ panel, onSelect, onClose }: {
+export function GameMenu({ panel, onSelect, onClose, onPortfolio }: {
   panel: Panel
   onSelect: (panel: Panel) => void
   onClose: () => void
+  onPortfolio: () => void
 }) {
   const [closing, setClosing] = useState(false)
   function close() {
@@ -58,6 +59,7 @@ export function GameMenu({ panel, onSelect, onClose }: {
             items[next]?.focus()
           }}>
             {sectionIds.map((id) => <li key={id}><button onClick={() => onSelect(id)}>{sections[id].label}</button></li>)}
+            <li><button onClick={onPortfolio}>View Full Portfolio</button></li>
             <li><ResumeLink /></li>
             <li><button onClick={close}>Return to Game</button></li>
           </ul>

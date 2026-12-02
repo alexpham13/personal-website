@@ -3,6 +3,8 @@ export type SectionId = typeof sectionIds[number]
 
 type Entry = {
   title: string
+  organization?: string
+  dates?: string
   detail: string
   note?: string
   tags?: readonly string[]
@@ -91,6 +93,13 @@ export const labProjects: Record<LabProjectId, LabProject> = {
 
 export type LabProjectId = 'interntrack' | 'mixer' | 'clipboard' | 'mnist' | 'mathlens' | 'agar'
 
+export const originsProject: LabProject = {
+  title: 'Origins',
+  detail: 'A Pokémon-inspired personal portfolio with an explorable RPG town and a traditional portfolio view.',
+  story: 'I built Origins to share my projects in a little RPG town. I wanted exploring my work to feel as personal as walking into a place I’d made myself.',
+  tags: ['React', 'TypeScript', 'Phaser', 'Vite'],
+}
+
 export const sections: Record<SectionId, Section> = {
   about: {
     label: 'About Me',
@@ -106,16 +115,12 @@ export const sections: Record<SectionId, Section> = {
     label: 'Projects',
     entries: [
       ...Object.values(labProjects),
-      {
-        title: 'Origins',
-        detail: 'A Pokémon-inspired personal portfolio with an explorable RPG town and a traditional portfolio view.',
-        tags: ['React', 'TypeScript', 'Phaser', 'Vite'],
-      },
+      originsProject,
     ],
   },
   experience: {
     label: 'Experience',
-    entries: [{ title: 'IT support', detail: 'Currently working in IT support.' }],
+    entries: [{ title: 'IT support', dates: 'Current', detail: 'I work in IT support while studying computer science at LSU.' }],
   },
   education: {
     label: 'Education & Skills',
