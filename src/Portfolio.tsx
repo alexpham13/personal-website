@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { profile, resumeDownload, sectionIds, sections, originsProject, labProjects, type LabProjectId, type SectionId } from './portfolioData'
+import { profile, sectionIds, sections, originsProject, labProjects, type LabProjectId, type SectionId } from './portfolioData'
 import { ProjectLinks } from './ProjectLinks'
 import { drawTitle, HEIGHT, WIDTH } from './game/art'
 import { drawStation } from './game/lab/art'
@@ -30,11 +30,10 @@ function ProfileLinks() {
   )
 }
 
-export function ResumeLink({ className, compact = false }: { className?: string; compact?: boolean }) {
-  const resume = resumeDownload()
-  return <a className={className} href={resume.href} download={resume.filename}>
-    {compact ? 'Résumé' : 'Download Résumé'}{resume.draft && <span className="resume-draft"> · draft</span>}
-  </a>
+export function ResumeLink({ download = false }: { download?: boolean }) {
+  return download
+    ? <a href={profile.resumeUrl} download="Alex-Pham-Resume.pdf">Download résumé</a>
+    : <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">View résumé</a>
 }
 
 export function PortfolioContent({ section, hidePending = false }: { section: SectionId; hidePending?: boolean }) {
@@ -43,9 +42,11 @@ export function PortfolioContent({ section, hidePending = false }: { section: Se
       {section !== 'contact' && <ul className="portfolio-entries">
         {sections[section].entries.filter((entry) => !hidePending || !entry.pending).map((entry) => (
           <li key={entry.title}>
-            <h3>{entry.title}</h3>
+            <h3>{entry.organization ?? entry.title}</h3>
+            {entry.organization && <p className="entry-note">{entry.title}{entry.dates && ` · ${entry.dates}`}</p>}
             {entry.detail && <p>{entry.detail}</p>}
             {entry.note && <p className="entry-note">{entry.note}</p>}
+            {entry.contributions && <ul className="experience-contributions">{entry.contributions.map((item) => <li key={item}>{item}</li>)}</ul>}
             {entry.tags && <ul className="portfolio-tags" aria-label={entry.title}>
               {entry.tags.map((tag) => <li key={tag}>{tag}</li>)}
             </ul>}
@@ -123,7 +124,8 @@ export function Portfolio({ onPlay, returning }: { onPlay: () => void; returning
             <div className="portfolio-hero-links">
               {profile.links.map(({ label, href }) => <a key={href} href={href}>{label}</a>)}
               {profile.linkedIn && <a href={profile.linkedIn}>LinkedIn</a>}
-              {profile.resumeUrl && <ResumeLink compact />}
+              <ResumeLink />
+              <ResumeLink download />
             </div>
           </div>
           <div className="portfolio-hero-art">
@@ -165,6 +167,8 @@ export function Portfolio({ onPlay, returning }: { onPlay: () => void; returning
                 <h3>{entry.title}</h3>
                 {entry.organization && <p>{entry.organization}</p>}
                 <p>{entry.detail}</p>
+                {entry.contributions && <ul className="experience-contributions">{entry.contributions.map((item) => <li key={item}>{item}</li>)}</ul>}
+                {entry.tags && <TechnologyTags tags={entry.tags} />}
               </li>
             ))}
           </ol>

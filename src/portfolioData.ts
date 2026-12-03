@@ -5,6 +5,7 @@ type Entry = {
   title: string
   organization?: string
   dates?: string
+  contributions?: readonly string[]
   detail: string
   note?: string
   tags?: readonly string[]
@@ -31,7 +32,7 @@ export const profile = {
   ] as ProfileLink[],
   email: 'alexbaopham@gmail.com',
   linkedIn: 'https://www.linkedin.com/in/alex-pham13/',
-  resumeUrl: null as string | null,
+  resumeUrl: `${import.meta.env.BASE_URL}assets/Alex-Pham-Resume.pdf`,
 }
 
 export const university = 'Louisiana State University (LSU)'
@@ -100,6 +101,34 @@ export const originsProject: LabProject = {
   tags: ['React', 'TypeScript', 'Phaser', 'Vite'],
 }
 
+export const officeExperience = {
+  it: {
+    title: 'IT Support Technician',
+    organization: 'University Laboratory School',
+    dates: 'September 2026 – Present',
+    detail: 'I support users and maintain workstations across Windows, macOS, and ChromeOS at University Laboratory School.',
+    contributions: [
+      'Diagnose and resolve hardware, software, and network connectivity issues.',
+      'Configure workstations, manage user accounts, troubleshoot Active Directory domain connectivity, and deploy enterprise software.',
+      'Perform hardware diagnostics, system maintenance, and component management to keep the IT environment reliable.',
+    ],
+    tags: ['Windows', 'macOS', 'ChromeOS', 'Active Directory', 'Hardware diagnostics', 'Software deployment'],
+  },
+  racing: {
+    title: 'Data Analytics Extern',
+    organization: 'NASCAR – NY Racing Team',
+    dates: 'August 2026 – October 2026',
+    detail: 'I used Python to evaluate sponsorship performance and help identify revenue opportunities during a remote externship.',
+    contributions: [
+      'Evaluated sponsorship performance using return on investment (ROI) and key performance indicators (KPIs).',
+      'Analyzed business datasets to identify revenue opportunities and developed data-driven recommendations for strategic decisions.',
+    ],
+    tags: ['Python', 'Business data analysis', 'Sponsorship ROI', 'KPI analysis'],
+  },
+} satisfies Record<string, Entry>
+
+export type OfficeExperienceId = keyof typeof officeExperience
+
 export const sections: Record<SectionId, Section> = {
   about: {
     label: 'About Me',
@@ -120,7 +149,7 @@ export const sections: Record<SectionId, Section> = {
   },
   experience: {
     label: 'Experience',
-    entries: [{ title: 'IT support', dates: 'Current', detail: 'I work in IT support while studying computer science at LSU.' }],
+    entries: Object.values(officeExperience),
   },
   education: {
     label: 'Education & Skills',
@@ -136,21 +165,4 @@ export const sections: Record<SectionId, Section> = {
     entries: [{ title: 'Accomplishments and certifications', detail: 'Confirmed accomplishments and credentials will be listed here.', pending: true }],
   },
   contact: { label: 'Contact', entries: [] },
-}
-
-export function resumeDownload() {
-  if (profile.resumeUrl) return { href: profile.resumeUrl, filename: 'Alex-Pham-Resume.pdf', draft: false }
-  const lines = [
-    profile.name, 'Résumé draft — provided details only', profile.headline, '', profile.introduction, '',
-    ...(['education', 'experience', 'projects'] as const).flatMap((id) => [
-      sections[id].label,
-      ...sections[id].entries.filter((entry) => !entry.pending).map((entry) =>
-        `${entry.title}: ${[entry.detail, entry.note, entry.tags?.join(', '), entry.link?.href].filter(Boolean).join(' · ')}`),
-      '',
-    ]),
-    `Email: ${profile.email}`,
-    ...profile.links.map((link) => `${link.label}: ${link.href}`),
-    `LinkedIn: ${profile.linkedIn}`,
-  ]
-  return { href: `data:text/plain;charset=utf-8,${encodeURIComponent(lines.join('\n'))}`, filename: 'Alex-Pham-Resume-Draft.txt', draft: true }
 }

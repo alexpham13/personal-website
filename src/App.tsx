@@ -13,8 +13,8 @@ import type { Dialogue, Direction, GameBridge, SceneEntry, SceneName, Story } fr
 import './App.css'
 
 type Transition = { phase: 'closing' | 'opening'; scene: SceneName; entry: SceneEntry; fade: boolean }
-const buildingIntroByScene: Partial<Record<SceneName, Dialogue>> = { house: buildingIntroductions.house, lab: buildingIntroductions.lab }
-const sceneTitles = { world: 'Origins Town', house: 'My House · First Floor', bedroom: 'My House · Bedroom', lab: 'Developer Lab' }
+const buildingIntroByScene: Partial<Record<SceneName, Dialogue>> = { house: buildingIntroductions.house, lab: buildingIntroductions.lab, office: buildingIntroductions.office }
+const sceneTitles = { world: 'Origins Town', house: 'My House · First Floor', bedroom: 'My House · Bedroom', lab: 'Developer Lab', office: 'The Office' }
 
 function allowIntro() {
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -199,7 +199,7 @@ function App() {
   return (
     <>
     <div hidden={portfolio}>
-    <main className={`quest quest--${scene === 'title' ? 'title' : 'world'}${scene === 'house' || scene === 'bedroom' || scene === 'lab' ? ' quest--inside' : ''}${scene === 'title' && intro ? ' intro' : ''}${playingIntro ? ' intro--playing' : ''}`}>
+    <main className={`quest quest--${scene === 'title' ? 'title' : 'world'}${scene !== 'title' && scene !== 'world' ? ' quest--inside' : ''}${scene === 'title' && intro ? ' intro' : ''}${playingIntro ? ' intro--playing' : ''}`}>
       <GameCanvas scene={scene} bridge={bridge} />
       {scene === 'title' && <div className="screen-frame" aria-hidden="true" />}
       {scene === 'title' ? (

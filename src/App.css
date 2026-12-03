@@ -463,7 +463,6 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
   background: #395547;
   clip-path: polygon(0 0, 33% 0, 33% 20%, 66% 20%, 66% 40%, 100% 40%, 100% 60%, 66% 60%, 66% 80%, 33% 80%, 33% 100%, 0 100%);
 }
-.game-menu .resume-draft { color: #705847; white-space: pre; }
 .game-menu--content .portfolio-entries { font: .95rem/1.5 system-ui, sans-serif; }
 .game-panel-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .game-panel-actions button {
@@ -675,7 +674,6 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
 .story-panel p { margin: .7rem 0 0; max-width: 62ch; }
 .story-links { display: flex; flex-wrap: wrap; gap: 0 .85rem; margin-top: .8rem; border-top: 1px solid #c7a46f; }
 .story-links a { display: inline-flex; align-items: center; min-height: 44px; color: #29483b; text-underline-offset: .16em; }
-.story-links .resume-draft { white-space: pre; }
 .story-panel :focus-visible { outline: 2px solid #754f3f; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .wordmark-button:not(:disabled) .letters, .wordmark-note svg, .story-panel { animation: none; }
@@ -702,3 +700,12 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
   .town-banner { max-width: calc(100% - 202px); }
   .town-banner h1 { overflow-wrap: anywhere; font-size: .72rem; }
 }
+
+.story-panel .story-experience-role {
+  margin-top: .45rem;
+  color: #5b3b2e;
+}
+
+.story-panel--experience { width: min(38rem, calc(100% - 2rem)); }
+.story-panel--experience h3 { margin: .85rem 0 .2rem; color: #5b3b2e; font: inherit; }
+.story-panel--experience .experience-contributions { font: .95rem/1.5 system-ui, sans-serif; }
