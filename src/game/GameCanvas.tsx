@@ -42,6 +42,7 @@ export function GameCanvas({ scene, bridge }: { scene: SceneName; bridge: GameBr
     const parent = host.current
     const callbacks: GameBridge = {
       interact: (action) => currentBridge.current.interact(action),
+      progress: () => currentBridge.current.progress(),
       prompt: (label) => currentBridge.current.prompt(label),
       enabled: () => currentBridge.current.enabled(),
       entry: () => currentBridge.current.entry(),

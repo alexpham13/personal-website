@@ -6,9 +6,7 @@ export function addInteractionMarkers(scene: Phaser.Scene, landmarks: Landmark[]
   const markers = landmarks.flatMap((target, index) => {
     const spec = target.marker
     if (!spec) return []
-    const x = spec.x ?? target.x
     const width = Math.max(24, spec.width ?? 0)
-    const top = spec.y - 12
     const icon = scene.add.graphics().setDepth(302)
     if (spec.kind === 'portfolio') {
       icon.fillStyle(0x343125).fillRect(-2, -9, 4, 9)
@@ -17,7 +15,7 @@ export function addInteractionMarkers(scene: Phaser.Scene, landmarks: Landmark[]
       icon.fillStyle(0x493d3c).fillRect(-2, -6, 4, 8).fillRect(-4, -4, 8, 4)
       icon.fillStyle(0xffedb5).fillRect(-1, -5, 2, 6).fillRect(-3, -3, 6, 2)
     }
-    return { target, spec, x, index, icon, width, top, bottom: Math.max(top + 24, target.y + 5) }
+    return { target, spec, index, icon, width }
   })
   const highlight = scene.add.graphics().setDepth(301)
   const canvas = scene.game.canvas
@@ -30,8 +28,11 @@ export function addInteractionMarkers(scene: Phaser.Scene, landmarks: Landmark[]
       (event.clientX - left - (width - canvas.width * scale) / 2) / scale,
       (event.clientY - top - (height - canvas.height * scale) / 2) / scale,
     )
-    const marker = markers.find((item) => Math.abs(point.x - item.x) <= item.width / 2
-      && point.y >= item.top && point.y <= item.bottom)
+    const marker = markers.find(({ target, spec, width }) => {
+      const top = spec.y - 12
+      return Math.abs(point.x - (spec.x ?? target.x)) <= width / 2
+        && point.y >= top && point.y <= Math.max(top + 24, target.y + 5)
+    })
     if (marker) activate(marker.target)
   }
   canvas.addEventListener('pointerup', onPointerUp)
@@ -39,7 +40,8 @@ export function addInteractionMarkers(scene: Phaser.Scene, landmarks: Landmark[]
 
   return (selected: Landmark | undefined, time: number, enabled: boolean) => {
     highlight.clear()
-    for (const { target, spec, x, index, icon, width } of markers) {
+    for (const { target, spec, index, icon, width } of markers) {
+      const x = spec.x ?? target.x
       const bob = reducedMotion.matches ? 0 : Math.round(Math.sin(time / 380 + index) * 1.5)
       const active = selected === target
       icon.setVisible(enabled).setPosition(x, spec.y + bob).setAlpha(active || spec.kind === 'portfolio' ? 1 : .72)

@@ -1,0 +1,57 @@
+import { labProjects, type LabProjectId } from '../portfolioData'
+import type { Dialogue, Direction } from './runtime'
+
+export type NpcDefinition = {
+  id: string
+  name: string
+  spawn: { x: number; y: number; facing: Direction }
+  route?: readonly { x: number; y: number; pause: number; look?: Direction }[]
+  lines: readonly string[]
+  tribute?: { unlocked: (progress: GameProgress) => boolean; message: Dialogue }
+}
+
+export type NpcProgress = {
+  x: number
+  y: number
+  facing: Direction
+  next: number
+  wait: number
+  line: number
+  tributeSeen: boolean
+}
+
+export type GameProgress = { projects: Set<LabProjectId>; npcs: Map<string, NpcProgress> }
+
+export const ricky: NpcDefinition = {
+  id: 'ricky',
+  name: 'Ricky',
+  spawn: { x: 256, y: 101, facing: 0 },
+  lines: [
+    'Yo, finished another project already? I got another ready for ya.',
+    "Yea I'm pretty goated.",
+    'CSC 4700? Bro, that class is easy.',
+    'No LLMs for this project.',
+    'Have you applied to more internships yet?',
+  ],
+  tribute: {
+    unlocked: ({ projects }) => (Object.keys(labProjects) as LabProjectId[]).every((id) => projects.has(id)),
+    message: {
+      title: 'Ricky',
+      text: 'Not bad for a freshman. Keep building.',
+      story: {
+        title: 'Special thanks',
+        paragraphs: ['Special thanks to Ricky for mentoring me throughout my freshman year and pushing me to become a better developer.'],
+      },
+    },
+  },
+}
+
+export function nextNpcDialogue(definition: NpcDefinition, state: NpcProgress, progress: GameProgress): Dialogue {
+  if (definition.tribute && !state.tributeSeen && definition.tribute.unlocked(progress)) {
+    state.tributeSeen = true
+    return definition.tribute.message
+  }
+  const text = definition.lines[state.line]
+  state.line = (state.line + 1) % definition.lines.length
+  return { title: definition.name, text }
+}

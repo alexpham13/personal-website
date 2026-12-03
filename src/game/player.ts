@@ -3,8 +3,8 @@ import { addInteractionMarkers } from './interactionMarkers'
 import { sections } from '../portfolioData'
 import type { Direction, GameBridge, Landmark } from './runtime'
 
-const SPEED = 88
-const STEP_MS = 112
+export const SPEED = 88
+export const STEP_MS = 112
 const directions = [{ x: 0, y: 1 }, { x: -1, y: 0 }, { x: 1, y: 0 }, { x: 0, y: -1 }]
 const bindings = new Map<string, Direction>([
   ['arrowdown', 0], ['s', 0], ['arrowleft', 1], ['a', 1],
@@ -17,7 +17,7 @@ export function addPlayer(
   collision: Phaser.Tilemaps.TilemapLayer,
   landmarks: Landmark[],
   bridge: GameBridge,
-  area: { width: number; height: number; spawn: { x: number; y: number; facing: Direction } },
+  area: { width: number; height: number; spawn: { x: number; y: number; facing: Direction }; occupied?: (x: number, y: number) => boolean },
 ) {
   const heldKeys = new Set<string>()
   let { x, y, facing } = area.spawn
@@ -28,7 +28,7 @@ export function addPlayer(
 
   function blocked(nx: number, ny: number) {
     if (nx < 7 || nx > area.width - 7 || ny < 7 || ny > area.height - 7) return true
-    return [[-5, -5], [5, -5], [-5, 0], [5, 0]].some(([dx, dy]) =>
+    return area.occupied?.(nx, ny) || [[-5, -5], [5, -5], [-5, 0], [5, 0]].some(([dx, dy]) =>
       collision.getTileAtWorldXY(nx + dx, ny + dy)?.collides)
   }
 
@@ -54,7 +54,7 @@ export function addPlayer(
   function interact(landmark = nearestLandmark()) {
     if (landmark) {
       heldKeys.clear()
-      bridge.interact(landmark.action)
+      bridge.interact(typeof landmark.action === 'function' ? landmark.action({ x, y }) : landmark.action)
     }
   }
 
@@ -64,7 +64,7 @@ export function addPlayer(
     }) : undefined
 
   function updatePrompt(landmark?: Landmark) {
-    const action = landmark?.action
+    const action = typeof landmark?.action === 'function' ? undefined : landmark?.action
     const label = landmark?.prompt ?? (action?.kind === 'dialogue' ? action.message.title
       : action?.kind === 'section' ? sections[action.section].label : null)
     if (label !== lastPrompt) {

@@ -1,3 +1,4 @@
+import type { GameProgress } from './npcData'
 import type { LabProjectId, OfficeExperienceId, SectionId } from '../portfolioData'
 
 export type SceneName = 'title' | 'world' | 'house' | 'bedroom' | 'lab' | 'office'
@@ -12,10 +13,11 @@ type Interaction =
   | { kind: 'section'; section: SectionId }
   | { kind: 'travel'; scene: GameplayScene; entry: SceneEntry }
 
-export type Landmark = { x: number; y: number; action: Interaction; prompt?: string; marker?: { kind: 'portfolio' | 'optional'; x?: number; y: number; width?: number } }
+export type Landmark = { x: number; y: number; action: Interaction | ((player: { x: number; y: number }) => Interaction); prompt?: string; marker?: { kind: 'portfolio' | 'optional'; x?: number; y: number; width?: number } }
 
 export type GameBridge = {
   interact: (action: Interaction) => void
+  progress: () => GameProgress
   prompt: (label: string | null) => void
   enabled: () => boolean
   entry: () => SceneEntry

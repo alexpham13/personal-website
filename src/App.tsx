@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { GameProgress } from './game/npcData'
 import { buildingIntroductions } from './game/dialogues'
 import { GameCanvas } from './game/GameCanvas'
 import { createSoundtrack, playStartupCue, playTextTick } from './game/sound'
@@ -42,6 +43,7 @@ function App() {
   const worldHeading = useRef<HTMLHeadingElement>(null)
   const previousScene = useRef(scene)
   const skipped = useRef(false)
+  const progress = useRef<GameProgress>({ projects: new Set(), npcs: new Map() })
   const introducedBuildings = useRef(new Set<SceneName>())
 
   function skipIntro() {
@@ -104,10 +106,14 @@ function App() {
     interact: (action) => {
       touch.current.direction = null
       if (action.kind === 'dialogue') setDialogue(action.message)
-      else if (action.kind === 'story') setStory(action.story)
+      else if (action.kind === 'story') {
+        if (action.story.project) progress.current.projects.add(action.story.project)
+        setStory(action.story)
+      }
       else if (action.kind === 'section') setPanel(action.section)
       else travel(action.scene, action.entry)
     },
+    progress: () => progress.current,
     prompt: setNearby,
     enabled: () => scene !== 'title' && !portfolio && !transition && !dialogue && !panel && !story,
     entry: () => entry,

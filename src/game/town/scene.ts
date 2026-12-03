@@ -1,6 +1,9 @@
 import Phaser from 'phaser'
 import terrainSheet from '../../assets/town/terrain.png'
 import objectSheet from '../../assets/town/objects.png'
+import rickySprite from '../../assets/characters/ricky.png'
+import { addNpc } from '../npc'
+import { ricky } from '../npcData'
 import playerSheet from '../../assets/characters/player.png'
 import type { GameBridge } from '../runtime'
 import { drawOfficeExterior } from '../office/art'
@@ -12,6 +15,7 @@ import { addNameplate, drawAmbient, drawTerrain, propShadow } from './scenery'
 const GROUND = 'origins-ground'
 const LANDSCAPE = 'origins-landscape'
 const PROPS = 'origins-props'
+const RICKY = 'origins-ricky'
 const PLAYER = 'origins-player'
 const VIEW_HEIGHT = 386
 const MAX_VIEW_WIDTH = 960
@@ -23,6 +27,7 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
     preload(this: Phaser.Scene) {
       if (!this.textures.exists(GROUND)) this.load.image(GROUND, terrainSheet)
       if (!this.textures.exists(PROPS)) this.load.spritesheet(PROPS, objectSheet, { frameWidth: 80, frameHeight: 80 })
+      if (!this.textures.exists(RICKY)) this.load.spritesheet(RICKY, rickySprite, { frameWidth: 24, frameHeight: 34 })
       if (!this.textures.exists(PLAYER)) this.load.spritesheet(PLAYER, playerSheet, { frameWidth: 24, frameHeight: 34 })
     },
     create(this: Phaser.Scene) {
@@ -127,7 +132,10 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
         : entry === 'lab-door' ? { x: LAB_DOOR.x, y: LAB_DOOR.y + 13, facing: 0 as const }
         : entry === 'office-door' ? { x: OFFICE_DOOR.x, y: OFFICE_DOOR.y + 16, facing: 0 as const }
         : { ...SPAWN, facing: 3 as const }
-      addPlayer(this, hero, collision, data.landmarks, bridge, {
+      hero.setPosition(spawn.x, spawn.y)
+      const mentor = addNpc(this, ricky, RICKY, bridge, hero, collision)
+      addPlayer(this, hero, collision, [...data.landmarks, mentor.landmark], bridge, {
+        occupied: mentor.occupies,
         width: TOWN_WIDTH, height: TOWN_HEIGHT,
         spawn,
       })
