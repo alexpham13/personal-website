@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { sections, type SectionId } from './portfolioData'
 import type { Dialogue, Story } from './game/runtime'
 
-export function TownDialogue({ message, onClose, onSection, onStory, onTick }: {
+export function TownDialogue({ message, onClose, onSection, onStory, onTick, onDismiss }: {
   message: Dialogue
   onClose: () => void
+  onDismiss?: () => void
   onSection: (section: SectionId) => void
   onStory: (story: Story) => void
   onTick?: () => void
@@ -58,7 +59,8 @@ export function TownDialogue({ message, onClose, onSection, onStory, onTick }: {
         if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return
         if (event.key === 'Escape') {
           event.preventDefault()
-          onClose()
+          const dismiss = onDismiss ?? onClose
+          dismiss()
         } else if (event.key.toLowerCase() === 'e' || (event.code === 'Space' && event.target === panel.current)) {
           event.preventDefault()
           advance()

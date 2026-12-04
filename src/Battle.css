@@ -1,0 +1,125 @@
+.quest--battle { background: #a2bf70; }
+.quest--battle .landscape {
+  bottom: clamp(145px, 30%, 225px);
+  background: linear-gradient(#f4e6ae 55%, #a2bf70 55%);
+}
+.quest--battle .landscape canvas {
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.battle-top {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  inset-inline: max(1rem, env(safe-area-inset-left));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .6rem;
+}
+.battle-status, .battle-command {
+  color: #273a30;
+  background: #fff0c7;
+  border: 4px solid #344942;
+  box-shadow: inset 0 0 0 2px #bb9961, 0 0 0 2px #f2d998, 4px 5px #3a503f;
+  font: clamp(1.25rem, 4vw, 1.8rem)/1.05 VT323, monospace;
+}
+.battle-status { width: min(13rem, 48vw); padding: .55rem .7rem; }
+.battle-status > div { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.battle-health { margin-top: .2rem; font-size: .9em; }
+.battle-health i { flex: 1; height: .6rem; border: 2px solid #364d3d; background: #649d58; box-shadow: inset 0 2px #a8d568; }
+.battle-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; }
+.battle-tools button {
+  position: static;
+  min-height: 2.6rem;
+  padding: .35rem .55rem;
+  border: 2px solid #f2d998;
+  color: #fff0c7;
+  background: #344942;
+  font: 1.15rem/1 VT323, monospace;
+  cursor: pointer;
+}
+.battle-command {
+  position: absolute;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  width: min(calc(100% - 2rem), 42rem);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  align-items: center;
+  padding: .75rem;
+}
+.battle-command p { margin: 0; }
+.battle-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+.battle-options button {
+  background: transparent;
+  border: 1px solid #c7ae7e;
+  color: inherit;
+  font: inherit;
+  text-transform: uppercase;
+  min-height: 44px;
+  cursor: pointer;
+}
+.battle-options button:hover, .battle-options button:focus-visible {
+  color: #fff0c7;
+  background: #344942;
+}
+.battle-tools button:focus-visible, .battle-options button:focus-visible { outline: 2px solid #9d6835; outline-offset: 2px; }
+.quest--battle .town-dialogue { bottom: max(1rem, env(safe-area-inset-bottom)); }
+
+.battle-effect { position: absolute; inset: 0; pointer-events: none; }
+.battle-effect i {
+  position: absolute;
+  top: 42%;
+  left: 65%;
+  width: 17px;
+  height: 17px;
+  border: 2px solid #5a3029;
+  border-radius: 35%;
+  background: #eb9a46;
+  box-shadow: inset 3px -3px #b96737, inset -4px 0 #a45231;
+  animation: battle-ball .68s ease-out both;
+}
+.battle-effect--bag i { animation-direction: reverse; }
+.battle-effect--catch i {
+  border-color: #f4d47b;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: battle-miss .64s ease-out both;
+}
+.battle-effect--run i {
+  border: 0;
+  border-radius: 0;
+  background: #fff0c7;
+  box-shadow: 12px -6px #efc467, -10px 8px #cdd693;
+  top: 60%;
+  left: 28%;
+  animation: battle-miss .45s ease-out both;
+}
+@keyframes battle-ball {
+  0% { transform: translate(0, 0) rotate(0); }
+  40% { transform: translate(-15vw, -12vh) rotate(-180deg); }
+  90% { opacity: 1; }
+  100% { transform: translate(-37vw, 19vh) rotate(-420deg); opacity: 0; }
+}
+@keyframes battle-miss {
+  0% { transform: scale(.5); opacity: 1; }
+  65% { transform: scale(2) rotate(24deg); opacity: .8; }
+  100% { transform: scale(3) rotate(48deg); opacity: 0; }
+}
+.shutter--encounter.shutter--closing { animation: battle-shutter .43s steps(8, end) both; background: #232839; }
+.shutter--encounter.shutter--opening { animation: battle-shutter .27s steps(8, end) reverse both; background: #232839; }
+@keyframes battle-shutter {
+  0% { clip-path: inset(48% 0); background: #fff1bf; }
+  26% { clip-path: inset(0); background: #fff1bf; }
+  27% { clip-path: inset(33% 0); background: #232839; }
+  100% { clip-path: inset(0); background: #232839; }
+}
+@media (max-width: 480px) {
+  .battle-command { grid-template-columns: 1fr; gap: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-effect { display: none; }
+  .shutter--encounter.shutter--closing, .shutter--encounter.shutter--opening { animation-name: room-fade; animation-duration: 1ms; }
+}

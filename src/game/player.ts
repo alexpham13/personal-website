@@ -17,7 +17,7 @@ export function addPlayer(
   collision: Phaser.Tilemaps.TilemapLayer,
   landmarks: Landmark[],
   bridge: GameBridge,
-  area: { width: number; height: number; spawn: { x: number; y: number; facing: Direction }; occupied?: (x: number, y: number) => boolean },
+  area: { width: number; height: number; spawn: { x: number; y: number; facing: Direction }; occupied?: (x: number, y: number) => boolean; onMove?: (fromX: number, fromY: number, x: number, y: number) => void },
 ) {
   const heldKeys = new Set<string>()
   let { x, y, facing } = area.spawn
@@ -108,7 +108,8 @@ export function addPlayer(
       const distance = SPEED * Math.min(delta, 32) / 1000
       const nx = x + vector.x * distance
       const ny = y + vector.y * distance
-      if (!blocked(nx, ny)) {
+      if (distance > 0 && !blocked(nx, ny)) {
+        area.onMove?.(x, y, nx, ny)
         x = nx
         y = ny
         moving = true

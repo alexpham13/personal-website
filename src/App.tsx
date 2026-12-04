@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { GameProgress } from './game/npcData'
 import { buildingIntroductions } from './game/dialogues'
 import { GameCanvas } from './game/GameCanvas'
-import { createSoundtrack, playStartupCue, playTextTick } from './game/sound'
+import { createSoundtrack, playEncounterCue, playStartupCue, playTextTick } from './game/sound'
 import { PixelLetters, PixelTitle } from './PixelTitle'
 import { TownDialogue } from './TownDialogue'
 import { GameMenu, type Panel } from './GameMenu'
@@ -11,11 +11,14 @@ import { profile } from './portfolioData'
 import { Portfolio } from './Portfolio'
 import { TouchControls } from './TouchControls'
 import type { Dialogue, Direction, GameBridge, SceneEntry, SceneName, Story } from './game/runtime'
+import { Battle } from './Battle'
+import { encounterDiscoveryKey } from './game/encounter/mechanics'
 import './App.css'
+import './Battle.css'
 
 type Transition = { phase: 'closing' | 'opening'; scene: SceneName; entry: SceneEntry; fade: boolean }
 const buildingIntroByScene: Partial<Record<SceneName, Dialogue>> = { house: buildingIntroductions.house, lab: buildingIntroductions.lab, office: buildingIntroductions.office, university: buildingIntroductions.university }
-const sceneTitles = { world: 'Origins Town', house: 'My House · First Floor', bedroom: 'My House · Bedroom', lab: 'Developer Lab', office: 'The Office', university: 'University' }
+const sceneTitles = { world: 'Origins Town', house: 'My House · First Floor', bedroom: 'My House · Bedroom', lab: 'Developer Lab', office: 'The Office', university: 'University', battle: 'Wild encounter' }
 
 function allowIntro() {
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -43,7 +46,7 @@ function App() {
   const worldHeading = useRef<HTMLHeadingElement>(null)
   const previousScene = useRef(scene)
   const skipped = useRef(false)
-  const progress = useRef<GameProgress>({ projects: new Set(), npcs: new Map() })
+  const progress = useRef<GameProgress>({ projects: new Set(), npcs: new Map(), encounter: { cooldown: 0 } })
   const introducedBuildings = useRef(new Set<SceneName>())
 
   function skipIntro() {
@@ -105,7 +108,16 @@ function App() {
   const bridge: GameBridge = {
     interact: (action) => {
       touch.current.direction = null
-      if (action.kind === 'dialogue') setDialogue(action.message)
+      if (action.kind === 'encounter') {
+        if (sound && audio.current?.state === 'running') playEncounterCue(audio.current)
+        try {
+          localStorage.setItem(encounterDiscoveryKey, 'discovered')
+        } catch {
+          // Storage can be disabled without preventing the encounter.
+        }
+        travel('battle')
+      }
+      else if (action.kind === 'dialogue') setDialogue(action.message)
       else if (action.kind === 'story') {
         if (action.story.project) progress.current.projects.add(action.story.project)
         setStory(action.story)
@@ -121,7 +133,7 @@ function App() {
   }
 
   useEffect(() => {
-    if (transition || portfolio || story) return
+    if (transition || portfolio || story || scene === 'battle') return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return
       if (scene !== 'title') {
@@ -202,10 +214,20 @@ function App() {
     }
   }
 
+  const soundControl = soundAvailable && (
+    <button className="sound-button" onClick={toggleSound} aria-label="Background music" aria-pressed={sound}>
+      <span className={`sound-icon ${sound ? 'sound-icon--on' : ''}`} aria-hidden="true"><i /><i /><i /></span>
+      Sound {sound ? 'on' : 'off'}
+    </button>
+  )
+  const textTick = sound ? () => {
+    if (audio.current?.state === 'running') playTextTick(audio.current)
+  } : undefined
+
   return (
     <>
     <div hidden={portfolio}>
-    <main className={`quest quest--${scene === 'title' ? 'title' : 'world'}${scene !== 'title' && scene !== 'world' ? ' quest--inside' : ''}${scene === 'title' && intro ? ' intro' : ''}${playingIntro ? ' intro--playing' : ''}`}>
+    <main className={`quest quest--${scene === 'title' ? 'title' : 'world'}${scene === 'battle' ? ' quest--battle' : ''}${scene !== 'title' && scene !== 'world' ? ' quest--inside' : ''}${scene === 'title' && intro ? ' intro' : ''}${playingIntro ? ' intro--playing' : ''}`}>
       <GameCanvas scene={scene} bridge={bridge} />
       {scene === 'title' && <div className="screen-frame" aria-hidden="true" />}
       {scene === 'title' ? (
@@ -222,6 +244,8 @@ function App() {
           </button>
           <button className="portfolio-skip" onClick={openPortfolio} disabled={!!transition}>SKIP TO PORTFOLIO</button>
         </div>
+      ) : scene === 'battle' ? (
+        !transition && <Battle onExit={() => travel('world', 'backyard')} onTick={textTick} soundControl={soundControl} />
       ) : (
         <>
           <header className="town-banner">
@@ -252,9 +276,7 @@ function App() {
                 setDialogue(null)
                 setPanel(section)
               }}
-              onTick={sound ? () => {
-                if (audio.current?.state === 'running') playTextTick(audio.current)
-              } : undefined}
+              onTick={textTick}
               onClose={() => {
                 setDialogue(null)
                 worldHeading.current?.focus()
@@ -263,7 +285,7 @@ function App() {
           )}
         </>
       )}
-      <footer className="controls" inert={scene === 'title' && intro}>
+      {scene !== 'battle' && <footer className="controls" inert={scene === 'title' && intro}>
         {scene === 'title' && <p className="key-hint"><kbd>Enter</kbd><span> or </span><kbd>Space</kbd></p>}
         {scene !== 'title' && (
           <>
@@ -274,15 +296,8 @@ function App() {
             </p>
           </>
         )}
-        {soundAvailable && (
-          <button className="sound-button" onClick={toggleSound} aria-label="Background music" aria-pressed={sound}>
-            <span className={`sound-icon ${sound ? 'sound-icon--on' : ''}`} aria-hidden="true">
-              <i /><i /><i />
-            </span>
-            Sound {sound ? 'on' : 'off'}
-          </button>
-        )}
-      </footer>
+        {soundControl}
+      </footer>}
       {scene === 'title' && intro && (
         <div className="startup-card">
           <p className="production-credit" onAnimationStart={playIntroCue}>
@@ -295,7 +310,7 @@ function App() {
           <span>Skip opening</span>
         </button>
       )}
-      {scene !== 'title' && !dialogue && !panel && !story && !transition && (
+      {scene !== 'title' && scene !== 'battle' && !dialogue && !panel && !story && !transition && (
         <TouchControls nearby={nearby} move={(direction) => { touch.current.direction = direction }}
           interact={() => { touch.current.action++ }} />
       )}
@@ -307,7 +322,7 @@ function App() {
       {transition && (
         <div
           key={transition.phase}
-          className={`shutter shutter--${transition.phase}${transition.fade ? ' shutter--fade' : ''}`}
+          className={`shutter shutter--${transition.phase}${transition.scene === 'battle' ? ' shutter--encounter' : transition.fade ? ' shutter--fade' : ''}`}
           aria-hidden="true"
           onAnimationEnd={(event) => {
             if (event.target === event.currentTarget) advanceTransition()

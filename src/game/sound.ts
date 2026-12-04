@@ -63,3 +63,19 @@ export function playTextTick(context: AudioContext) {
   tone.stop(time + .038)
   tone.onended = () => { tone.disconnect(); gain.disconnect() }
 }
+
+export function playEncounterCue(context: AudioContext) {
+  const time = context.currentTime
+  const tone = context.createOscillator()
+  const volume = context.createGain()
+  tone.type = 'square'
+  for (const [i, hz] of [392, 587, 523, 784, 659, 988].entries()) {
+    tone.frequency.setValueAtTime(hz, time + i * .047)
+  }
+  volume.gain.setValueAtTime(.027, time)
+  volume.gain.exponentialRampToValueAtTime(.001, time + .36)
+  tone.connect(volume).connect(context.destination)
+  tone.start(time)
+  tone.stop(time + .37)
+  tone.onended = () => { tone.disconnect(); volume.disconnect() }
+}

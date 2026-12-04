@@ -5,7 +5,10 @@ import mikeSprite from '../../assets/characters/mike.png'
 import { drawUniversityExterior } from '../university/art'
 import rickySprite from '../../assets/characters/ricky.png'
 import { addNpc } from '../npc'
-import { mike, ricky } from '../npcData'
+import caretakerSprite from '../../assets/characters/caretaker.png'
+import { addBackyard } from '../encounter/backyard'
+import { backyardReturn, grassEncounter, insideGrass } from '../encounter/mechanics'
+import { backyardCaretaker, mike, ricky } from '../npcData'
 import playerSheet from '../../assets/characters/player.png'
 import type { GameBridge } from '../runtime'
 import { drawOfficeExterior } from '../office/art'
@@ -30,6 +33,7 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
     preload(this: Phaser.Scene) {
       if (!this.textures.exists(GROUND)) this.load.image(GROUND, terrainSheet)
       if (!this.textures.exists(PROPS)) this.load.spritesheet(PROPS, objectSheet, { frameWidth: 80, frameHeight: 80 })
+      if (!this.textures.exists('backyard-caretaker')) this.load.spritesheet('backyard-caretaker', caretakerSprite, { frameWidth: 24, frameHeight: 34 })
       if (!this.textures.exists(MIKE)) this.load.spritesheet(MIKE, mikeSprite, { frameWidth: 24, frameHeight: 34 })
       if (!this.textures.exists(RICKY)) this.load.spritesheet(RICKY, rickySprite, { frameWidth: 24, frameHeight: 34 })
       if (!this.textures.exists(PLAYER)) this.load.spritesheet(PLAYER, playerSheet, { frameWidth: 24, frameHeight: 34 })
@@ -140,15 +144,22 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
 
       const hero = this.add.image(0, 0, PLAYER, 12).setOrigin(.5, 33 / 34)
       const entry = bridge.entry()
-      const spawn = entry === 'house-door' ? { x: 120, y: 155, facing: 0 as const }
+      const spawn = entry === 'backyard' ? backyardReturn
+        : entry === 'house-door' ? { x: 120, y: 155, facing: 0 as const }
         : entry === 'lab-door' ? { x: LAB_DOOR.x, y: LAB_DOOR.y + 13, facing: 0 as const }
         : entry === 'office-door' ? { x: OFFICE_DOOR.x, y: OFFICE_DOOR.y + 16, facing: 0 as const }
         : entry === 'university-door' ? { x: UNIVERSITY_DOOR.x, y: UNIVERSITY_DOOR.y + 14, facing: 0 as const }
         : { ...SPAWN, facing: 3 as const }
       hero.setPosition(spawn.x, spawn.y)
-      const residents = [[ricky, RICKY], [mike, MIKE]] as const
+      const residents = [[ricky, RICKY], [mike, MIKE], [backyardCaretaker, 'backyard-caretaker']] as const
       const npcs = residents.map(([definition, texture]) => addNpc(this, definition, texture, bridge, hero, collision))
+      const checkEncounter = grassEncounter(bridge.progress().encounter)
+      const rustle = addBackyard(this, motion)
       addPlayer(this, hero, collision, [...data.landmarks, ...npcs.map(({ landmark }) => landmark)], bridge, {
+        onMove: (fromX, fromY, x, y) => {
+          if (insideGrass(x, y)) rustle(x, y, x - fromX)
+          if (checkEncounter(fromX, fromY, x, y)) bridge.interact({ kind: 'encounter' })
+        },
         occupied: (x, y) => npcs.some((npc) => npc.occupies(x, y)),
         width: TOWN_WIDTH, height: TOWN_HEIGHT,
         spawn,

@@ -20,7 +20,7 @@ export type NpcProgress = {
   tributeSeen: boolean
 }
 
-export type GameProgress = { projects: Set<LabProjectId>; npcs: Map<string, NpcProgress> }
+export type GameProgress = { projects: Set<LabProjectId>; npcs: Map<string, NpcProgress>; encounter: { cooldown: number } }
 
 export const ricky: NpcDefinition = {
   id: 'ricky',
@@ -61,4 +61,14 @@ export function nextNpcDialogue(definition: NpcDefinition, state: NpcProgress, p
   const text = definition.lines[state.line]
   state.line = (state.line + 1) % definition.lines.length
   return { title: definition.name, text }
+}
+
+export const backyardCaretaker: NpcDefinition = {
+  id: 'backyard-caretaker',
+  name: 'Old Man',
+  spawn: { x: 194, y: 96, facing: 0 },
+  lines: [
+    "I've lived here for many years... but lately, something strange has been lurking in that tall grass.",
+    'I heard something back there last night. Go check it out for me',
+  ],
 }
