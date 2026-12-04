@@ -1,20 +1,23 @@
 import Phaser from 'phaser'
 import terrainSheet from '../../assets/town/terrain.png'
 import objectSheet from '../../assets/town/objects.png'
+import mikeSprite from '../../assets/characters/mike.png'
+import { drawUniversityExterior } from '../university/art'
 import rickySprite from '../../assets/characters/ricky.png'
 import { addNpc } from '../npc'
-import { ricky } from '../npcData'
+import { mike, ricky } from '../npcData'
 import playerSheet from '../../assets/characters/player.png'
 import type { GameBridge } from '../runtime'
 import { drawOfficeExterior } from '../office/art'
 import { drawLabExterior } from '../lab/art'
 import { addPlayer } from '../player'
-import { COLUMNS, LAB_DOOR, OFFICE_DOOR, makeTownData, ROWS, TILE, TOWN_HEIGHT, TOWN_WIDTH, SPAWN } from './map'
+import { COLUMNS, LAB_DOOR, OFFICE_DOOR, UNIVERSITY_DOOR, makeTownData, ROWS, TILE, TOWN_HEIGHT, TOWN_WIDTH, SPAWN } from './map'
 import { addNameplate, drawAmbient, drawTerrain, propShadow } from './scenery'
 
 const GROUND = 'origins-ground'
 const LANDSCAPE = 'origins-landscape'
 const PROPS = 'origins-props'
+const MIKE = 'origins-mike'
 const RICKY = 'origins-ricky'
 const PLAYER = 'origins-player'
 const VIEW_HEIGHT = 386
@@ -27,6 +30,7 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
     preload(this: Phaser.Scene) {
       if (!this.textures.exists(GROUND)) this.load.image(GROUND, terrainSheet)
       if (!this.textures.exists(PROPS)) this.load.spritesheet(PROPS, objectSheet, { frameWidth: 80, frameHeight: 80 })
+      if (!this.textures.exists(MIKE)) this.load.spritesheet(MIKE, mikeSprite, { frameWidth: 24, frameHeight: 34 })
       if (!this.textures.exists(RICKY)) this.load.spritesheet(RICKY, rickySprite, { frameWidth: 24, frameHeight: 34 })
       if (!this.textures.exists(PLAYER)) this.load.spritesheet(PLAYER, playerSheet, { frameWidth: 24, frameHeight: 34 })
     },
@@ -78,11 +82,19 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
         texture.refresh()
       }
       this.add.image(OFFICE_DOOR.x, OFFICE_DOOR.y, officeTexture).setOrigin(.5, 1).setDepth(OFFICE_DOOR.y)
+      const universityTexture = 'university-exterior'
+      if (!this.textures.exists(universityTexture)) {
+        const texture = this.textures.createCanvas(universityTexture, 80, 80)!
+        drawUniversityExterior(texture.context)
+        texture.refresh()
+      }
+      this.add.image(UNIVERSITY_DOOR.x, UNIVERSITY_DOOR.y, universityTexture)
+        .setOrigin(.5, 1).setDepth(UNIVERSITY_DOOR.y)
       const fountains: Phaser.GameObjects.Image[] = []
       for (const prop of data.props) {
         propShadow(shadows, prop)
         if (prop.label) addNameplate(this, prop)
-        if (prop.frame !== 1 && prop.frame !== 2 && (!prop.label || prop.frame !== 12)) {
+        if (![1, 2, 3].includes(prop.frame) && (!prop.label || prop.frame !== 12)) {
           const object = this.add.image(prop.x, prop.y, PROPS, prop.frame).setOrigin(.5, 1).setDepth(prop.y)
           if (prop.frame === 8) fountains.push(object)
         }
@@ -131,11 +143,13 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
       const spawn = entry === 'house-door' ? { x: 120, y: 155, facing: 0 as const }
         : entry === 'lab-door' ? { x: LAB_DOOR.x, y: LAB_DOOR.y + 13, facing: 0 as const }
         : entry === 'office-door' ? { x: OFFICE_DOOR.x, y: OFFICE_DOOR.y + 16, facing: 0 as const }
+        : entry === 'university-door' ? { x: UNIVERSITY_DOOR.x, y: UNIVERSITY_DOOR.y + 14, facing: 0 as const }
         : { ...SPAWN, facing: 3 as const }
       hero.setPosition(spawn.x, spawn.y)
-      const mentor = addNpc(this, ricky, RICKY, bridge, hero, collision)
-      addPlayer(this, hero, collision, [...data.landmarks, mentor.landmark], bridge, {
-        occupied: mentor.occupies,
+      const residents = [[ricky, RICKY], [mike, MIKE]] as const
+      const npcs = residents.map(([definition, texture]) => addNpc(this, definition, texture, bridge, hero, collision))
+      addPlayer(this, hero, collision, [...data.landmarks, ...npcs.map(({ landmark }) => landmark)], bridge, {
+        occupied: (x, y) => npcs.some((npc) => npc.occupies(x, y)),
         width: TOWN_WIDTH, height: TOWN_HEIGHT,
         spawn,
       })

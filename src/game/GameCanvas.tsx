@@ -3,6 +3,7 @@ import Phaser from 'phaser'
 import { drawTitle, HEIGHT, WIDTH } from './art'
 import { addTitleCinematic } from './titleCinematic'
 import { makeTownScene } from './town/scene'
+import { makeUniversityScene } from './university/scene'
 import { makeOfficeScene } from './office/scene'
 import { makeLabScene } from './lab/scene'
 import { makeHouseScene } from './house/scene'
@@ -55,6 +56,7 @@ export function GameCanvas({ scene, bridge }: { scene: SceneName; bridge: GameBr
       makeHouseScene('bedroom', parent, callbacks),
       makeLabScene(parent, callbacks),
       makeOfficeScene(parent, callbacks),
+      makeUniversityScene(parent, callbacks),
     ]
     const first = scenes.findIndex((item) => item.key === initialScene.current)
     if (first > 0) scenes.unshift(scenes.splice(first, 1)[0])

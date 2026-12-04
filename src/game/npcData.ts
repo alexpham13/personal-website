@@ -46,6 +46,13 @@ export const ricky: NpcDefinition = {
   },
 }
 
+export const mike: NpcDefinition = {
+  id: 'mike',
+  name: 'Mike the Tiger',
+  spawn: { x: 174, y: 275, facing: 0 },
+  lines: ['Geaux Tigers!', 'Welcome to LSU!', 'roar'],
+}
+
 export function nextNpcDialogue(definition: NpcDefinition, state: NpcProgress, progress: GameProgress): Dialogue {
   if (definition.tribute && !state.tributeSeen && definition.tribute.unlocked(progress)) {
     state.tributeSeen = true

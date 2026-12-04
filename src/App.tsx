@@ -14,8 +14,8 @@ import type { Dialogue, Direction, GameBridge, SceneEntry, SceneName, Story } fr
 import './App.css'
 
 type Transition = { phase: 'closing' | 'opening'; scene: SceneName; entry: SceneEntry; fade: boolean }
-const buildingIntroByScene: Partial<Record<SceneName, Dialogue>> = { house: buildingIntroductions.house, lab: buildingIntroductions.lab, office: buildingIntroductions.office }
-const sceneTitles = { world: 'Origins Town', house: 'My House · First Floor', bedroom: 'My House · Bedroom', lab: 'Developer Lab', office: 'The Office' }
+const buildingIntroByScene: Partial<Record<SceneName, Dialogue>> = { house: buildingIntroductions.house, lab: buildingIntroductions.lab, office: buildingIntroductions.office, university: buildingIntroductions.university }
+const sceneTitles = { world: 'Origins Town', house: 'My House · First Floor', bedroom: 'My House · Bedroom', lab: 'Developer Lab', office: 'The Office', university: 'University' }
 
 function allowIntro() {
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches

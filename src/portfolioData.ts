@@ -38,8 +38,29 @@ export const profile = {
 export const university = 'Louisiana State University (LSU)'
 const education: Entry = {
   title: 'Education',
-  detail: `${university} · Computer Science, Software Engineering concentration.`,
+  detail: `${university} · B.S. in Computer Science, Software Engineering concentration.`,
   note: 'Expected graduation: May 2030 · Current GPA: 4.0',
+}
+
+const coursework: Entry = {
+  title: 'Coursework',
+  detail: 'My coursework includes object-oriented programming and calculus as part of my computer science studies.',
+}
+const learning: Entry = {
+  title: 'Currently learning',
+  detail: 'I’m learning more about cloud infrastructure, AI and machine learning, collaborative software engineering, and backend development.',
+}
+const technicalSkills: readonly Entry[] = [
+  { title: 'Languages', detail: '', tags: ['Java', 'Python', 'Swift', 'TypeScript', 'JavaScript'] },
+  { title: 'Frameworks and databases', detail: '', tags: ['React', 'FastAPI', 'SwiftUI', 'Phaser', 'PostgreSQL'] },
+  { title: 'Tools and technologies', detail: '', tags: ['Docker', 'Git', 'GitHub', 'Linux', 'Cloud deployment', 'Nginx', 'Vite'] },
+]
+
+export const universityStories = {
+  education: { title: 'Professor’s desk', paragraphs: [`I’m pursuing a B.S. in Computer Science at ${university}, concentrating in Software Engineering.`, education.note!] },
+  coursework: { title: 'Coursework', paragraphs: [coursework.detail] },
+  skills: { title: 'Technical skills', paragraphs: ['I use these languages and tools for coursework and personal projects.'], skills: technicalSkills },
+  learning: { title: 'Currently learning', paragraphs: [learning.detail] },
 }
 
 type LabProject = Entry & {
@@ -153,12 +174,7 @@ export const sections: Record<SectionId, Section> = {
   },
   education: {
     label: 'Education & Skills',
-    entries: [
-      education,
-      { title: 'Languages', detail: '', tags: ['Java', 'Python', 'Swift', 'JavaScript', 'TypeScript'] },
-      { title: 'Frameworks', detail: '', tags: ['React', 'FastAPI', 'SwiftUI', 'Phaser'] },
-      { title: 'Tools and technologies', detail: '', tags: ['Git', 'GitHub', 'Docker', 'PostgreSQL', 'Nginx', 'Linux', 'Vite'] },
-    ],
+    entries: [education, coursework, ...technicalSkills, learning],
   },
   achievements: {
     label: 'Achievements',

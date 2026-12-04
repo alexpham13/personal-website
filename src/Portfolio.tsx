@@ -183,6 +183,8 @@ export function Portfolio({ onPlay, returning }: { onPlay: () => void; returning
               {education.note && <p>{education.note}</p>}
             </div>}
             <div className="portfolio-skills">
+              {sections.education.entries.filter((entry) => entry !== education && !entry.tags && !entry.pending)
+                .map((entry) => <div key={entry.title}><h3>{entry.title}</h3><p>{entry.detail}</p></div>)}
               {skills.map((entry) => <div key={entry.title}>
                 <h3>{entry.title}</h3>
                 {entry.tags && <TechnologyTags tags={entry.tags} />}

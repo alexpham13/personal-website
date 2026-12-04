@@ -49,6 +49,10 @@ export function StoryPanel({ story, onClose, showLinks = false }: {
           {experience.tags.map((tag) => <li key={tag}>{tag}</li>)}
           </ul>
         </>}
+        {story.skills?.map(({ title, tags }) => <div key={title}>
+          <p>{title}</p>
+          <ul className="story-project-tech" aria-label={title}>{tags?.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+        </div>)}
         {story.resume && <footer className="story-links"><ResumeLink /><ResumeLink download /></footer>}
         {showLinks && <footer className="story-links" aria-label="Portfolio links">
           {profile.links.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}

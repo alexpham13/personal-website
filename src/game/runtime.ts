@@ -1,11 +1,11 @@
 import type { GameProgress } from './npcData'
 import type { LabProjectId, OfficeExperienceId, SectionId } from '../portfolioData'
 
-export type SceneName = 'title' | 'world' | 'house' | 'bedroom' | 'lab' | 'office'
+export type SceneName = 'title' | 'world' | 'house' | 'bedroom' | 'lab' | 'office' | 'university'
 export type GameplayScene = Exclude<SceneName, 'title'>
-export type SceneEntry = 'default' | 'house-door' | 'lab-door' | 'office-door' | 'stairs'
+export type SceneEntry = 'default' | 'house-door' | 'lab-door' | 'office-door' | 'university-door' | 'stairs'
 export type Direction = 0 | 1 | 2 | 3
-export type Story = { title: string; paragraphs: readonly string[]; project?: LabProjectId; experience?: OfficeExperienceId; resume?: boolean }
+export type Story = { title: string; paragraphs: readonly string[]; project?: LabProjectId; experience?: OfficeExperienceId; resume?: boolean; skills?: readonly { title: string; tags?: readonly string[] }[] }
 export type Dialogue = { title: string; text: string; pages?: readonly string[]; section?: SectionId; story?: Story }
 type Interaction =
   | { kind: 'dialogue'; message: Dialogue }
