@@ -32,8 +32,16 @@ export const profile = {
   ] as ProfileLink[],
   email: 'alexbaopham@gmail.com',
   linkedIn: 'https://www.linkedin.com/in/alex-pham13/',
+  instagram: 'https://www.instagram.com/alrxpham/',
   resumeUrl: `${import.meta.env.BASE_URL}assets/Alex-Pham-Resume.pdf`,
 }
+
+export const contactOptions = [
+  { label: 'Email', href: `mailto:${profile.email}`, external: false },
+  { label: 'LinkedIn', href: profile.linkedIn, external: true },
+  ...profile.links.map((link) => ({ ...link, external: true })),
+  { label: 'Instagram', href: profile.instagram, external: true },
+]
 
 export const university = 'Louisiana State University (LSU)'
 const education: Entry = {

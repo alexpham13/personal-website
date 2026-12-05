@@ -7,6 +7,7 @@ export type NpcDefinition = {
   spawn: { x: number; y: number; facing: Direction }
   route?: readonly { x: number; y: number; pause: number; look?: Direction }[]
   lines: readonly string[]
+  contactMenu?: boolean
   tribute?: { unlocked: (progress: GameProgress) => boolean; message: Dialogue }
 }
 
@@ -60,7 +61,7 @@ export function nextNpcDialogue(definition: NpcDefinition, state: NpcProgress, p
   }
   const text = definition.lines[state.line]
   state.line = (state.line + 1) % definition.lines.length
-  return { title: definition.name, text }
+  return { title: definition.name, text, contactMenu: definition.contactMenu }
 }
 
 export const backyardCaretaker: NpcDefinition = {
@@ -71,4 +72,13 @@ export const backyardCaretaker: NpcDefinition = {
     "I've lived here for many years... but lately, something strange has been lurking in that tall grass.",
     'I heard something back there last night. Go check it out for me',
   ],
+}
+
+
+export const mailman: NpcDefinition = {
+  id: 'post-office-mailman',
+  name: 'Mailman',
+  spawn: { x: 96, y: 54, facing: 0 },
+  lines: ['Welcome to the Post Office! Looking to get in touch with Alex? How may I help you?'],
+  contactMenu: true,
 }

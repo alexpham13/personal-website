@@ -16,12 +16,14 @@ export const OFFICE_DOOR = { x: 456, y: 134 }
 
 export const UNIVERSITY_DOOR = { x: 120, y: 239 }
 
+export const POST_DOOR = { x: 120, y: 410 }
+
 const locations = [
   [0, 120, 134, 'My House', 'This is Alex’s home. Get to know him and the hobbies he enjoys outside of software.'],
   [1, LAB_DOOR.x, LAB_DOOR.y, 'Developer Lab', 'This is where Alex’s software projects will be on display.'],
   [2, OFFICE_DOOR.x, OFFICE_DOOR.y, 'Office', 'This stop will be home to Alex’s work experience.'],
   [3, UNIVERSITY_DOOR.x, UNIVERSITY_DOOR.y, 'University', 'Come here to learn about Alex’s education and technical skills.'],
-  [4, 120, 410, 'Post Office', 'Find Alex’s email, GitHub, and LinkedIn in the Contact menu.'],
+  [4, POST_DOOR.x, POST_DOOR.y, 'Post Office', 'Find Alex’s email, GitHub, and LinkedIn in the Contact menu.'],
   [5, 456, 278, 'Achievement Hall', 'This hall will showcase Alex’s accomplishments.'],
 ] as const
 
@@ -30,12 +32,13 @@ const props: Prop[] = locations.map(([frame, x, y]) => ({
 }))
 const landmarks: Landmark[] = locations.map(([frame, x, y, title, text]) => ({
   x, y: y - 4,
-  prompt: frame === 0 ? 'Enter My House' : frame === 1 ? 'Enter Developer Lab' : frame === 2 ? 'Enter the Office' : frame === 3 ? 'Enter University' : undefined,
+  prompt: frame === 0 ? 'Enter My House' : frame === 1 ? 'Enter Developer Lab' : frame === 2 ? 'Enter the Office' : frame === 3 ? 'Enter University' : frame === 4 ? 'Enter Post Office' : undefined,
   action: frame === 0
     ? { kind: 'travel', scene: 'house', entry: 'default' }
     : frame === 1 ? { kind: 'travel', scene: 'lab', entry: 'default' }
     : frame === 2 ? { kind: 'travel', scene: 'office', entry: 'default' }
     : frame === 3 ? { kind: 'travel', scene: 'university', entry: 'default' }
+    : frame === 4 ? { kind: 'travel', scene: 'post-office', entry: 'default' }
     : { kind: 'dialogue', message: { title, text } },
 }))
 
@@ -48,13 +51,13 @@ function sign(x: number, y: number, title: string, text: string) {
   landmarks.push({ x, y: y - 5, action: { kind: 'dialogue', message: { title, text } } })
 }
 
-sign(260, 433, 'Origins Town', 'Welcome to Origins Town! Follow the road north to Fountain Square, then take the paths to explore.')
+sign(259, 459, 'Origins Town', 'Welcome to Origins Town! Follow the road north to Fountain Square, then take the paths to explore.')
 sign(320, 301, 'Fountain Square', 'The Developer Lab is north. University is west, Achievement Hall is east, and the Post Office is southwest.')
 sign(154, 143, 'My House', 'Alex’s home and hobbies.')
 sign(320, 143, 'Developer Lab', 'Software projects.')
 sign(488, 143, 'Office', 'Work experience.')
 sign(152, 287, 'University', 'Education and technical skills.')
-sign(154, 421, 'Post Office', 'Contact information.')
+sign(166, 398, 'Post Office', 'Contact information.')
 sign(489, 287, 'Achievement Hall', 'Accomplishments.')
 sign(486, 382, 'Willow Pond', 'A quiet spot by the water. Please stay on the bank.')
 
@@ -68,18 +71,22 @@ landmarks.push({
   action: { kind: 'dialogue', message: civicDialogue },
 })
 for (const [x, y] of [[246, 265], [331, 265], [408, 405], [440, 405]]) place(10, x, y, [18, 7])
-for (const [x,y] of [[241, 303], [351, 299], [260, 422], [315, 422], [66, 164], [512, 309],
+for (const [x,y] of [[241, 303], [351, 299], [260, 397], [315, 422], [66, 164], [512, 309],
   [205, 152], [372, 151], [205, 310], [372, 310]]) place(11, x, y, [6, 6])
 for (const [x, y] of [[78, 108], [160, 109], [200, 202], [376, 202], [512, 109],
-  [192, 368], [392, 368], [425, 450], [457, 450], [489, 450], [70, 440], [102, 440]]) place(13, x, y, [26, 8])
+  [192, 368], [392, 368], [425, 450], [457, 450], [489, 450]]) place(13, x, y, [26, 8])
 for (const [x, y] of [[192, 244], [380, 249], [82, 217], [497, 219], [83, 349], [191, 350],
-  [520, 365], [369, 327], [185, 80], [382, 88], [203, 452], [361, 453], [390, 408], [515, 405]]) place(6, x, y, [13, 9])
+  [520, 365], [369, 327], [185, 80], [382, 88], [208, 499], [361, 453], [390, 408], [515, 405]]) place(6, x, y, [13, 9])
 for (const [x,y] of [[211, 236], [363, 239], [69, 217], [510, 219], [496, 419], [396, 421], [379, 337]]) place(7, x, y, [10, 9])
 
 // Stagger the forest edge while leaving a clear southern gate.
 for (let x = 18, i = 0; x < TOWN_WIDTH; x += 24 + (i * 11) % 14, i++) {
   place(i % 3 ? 6 : 7, x, 41 + (i * 7) % 15, [16, 12])
-  if (x < 239 || x > 333) place(i % 4 ? 6 : 7, x, 477 - (i * 7) % 13, [17, 12])
+  if (x < 239 || x > 333) {
+    // Recess the forest along the Post Office frontage so its canopy stays off the path.
+    const southEdge = x >= 75 && x < 239 ? 514 : 477
+    place(i % 4 ? 6 : 7, x, southEdge - (i * 7) % 13, [17, 12])
+  }
 }
 for (let y = 66, i = 0; y < 480; y += 25 + (i * 17) % 12, i++) {
   place(i % 3 ? 7 : 6, 20 + (i * 13) % 16, y, [16, 12])
@@ -90,9 +97,9 @@ for (const [index, [x, y]] of [[74, 121], [162, 112], [198, 126], [226, 244], [3
   [475, 248], [414, 263], [272, 388], [305, 390], [233, 451], [334, 454], [209, 94], [369, 105]].entries()) {
   place([14, 15, 17][index % 3], x, y)
 }
-for (const [x, y] of [[373, 395], [199, 389], [503, 442], [75, 475]]) place(16, x, y, [13, 8])
+for (const [x, y] of [[373, 395], [205, 377], [503, 442], [75, 475]]) place(16, x, y, [13, 8])
 for (const [x, y] of [[63, 117], [169, 97], [349, 120], [503, 122], [200, 224], [365, 225],
-  [76, 303], [166, 333], [411, 319], [505, 319], [72, 395], [177, 416], [400, 431],
+  [76, 303], [166, 333], [411, 319], [505, 319], [72, 395], [185, 391], [400, 431],
   [504, 432], [204, 463], [349, 466]]) place(20, x, y)
 for (const [x, y] of [[58, 108], [492, 109], [169, 368], [368, 368], [393, 450], [513, 450]]) {
   place(13, x, y, [26, 8])
@@ -144,6 +151,7 @@ function surface(x: number, y: number) {
     || between(y, 8, 9) && between(x, 5, 30)
     || between(y, 17, 18) && between(x, 6, 29)
     || between(y, 25, 26) && between(x, 6, 25)
+    || y === 27 && between(x, 6, 17)
     || between(x, 6, 7) && between(y, 9, 25)
     || between(x, 28, 29) && between(y, 9, 18)
     || between(x, 27, 28) && between(y, 18, 24)

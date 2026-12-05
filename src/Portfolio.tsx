@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { profile, sectionIds, sections, originsProject, labProjects, type LabProjectId, type SectionId } from './portfolioData'
+import { contactOptions, profile, sectionIds, sections, originsProject, labProjects, type LabProjectId, type SectionId } from './portfolioData'
 import { ProjectLinks } from './ProjectLinks'
 import { drawTitle, HEIGHT, WIDTH } from './game/art'
 import { drawStation } from './game/lab/art'
@@ -23,9 +23,10 @@ const portraitAlt = 'Pixel-art Alex sitting by the lake at sunset'
 function ProfileLinks() {
   return (
     <ul className="profile-links">
-      {profile.links.map(({ label, href }) => <li key={label}><a href={href}>{label}</a></li>)}
-      <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
-      <li><a href={profile.linkedIn}>LinkedIn</a></li>
+      {contactOptions.map(({ label, href, external }) => (
+        <li key={label}><a href={href} target={external ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer' : undefined}>{external ? label : profile.email}</a></li>
+      ))}
     </ul>
   )
 }

@@ -4,6 +4,7 @@ import { buildingIntroductions } from './game/dialogues'
 import { GameCanvas } from './game/GameCanvas'
 import { createSoundtrack, playEncounterCue, playStartupCue, playTextTick } from './game/sound'
 import { PixelLetters, PixelTitle } from './PixelTitle'
+import { ContactMenu } from './ContactMenu'
 import { TownDialogue } from './TownDialogue'
 import { GameMenu, type Panel } from './GameMenu'
 import { StoryPanel } from './StoryPanel'
@@ -18,7 +19,7 @@ import './Battle.css'
 
 type Transition = { phase: 'closing' | 'opening'; scene: SceneName; entry: SceneEntry; fade: boolean }
 const buildingIntroByScene: Partial<Record<SceneName, Dialogue>> = { house: buildingIntroductions.house, lab: buildingIntroductions.lab, office: buildingIntroductions.office, university: buildingIntroductions.university }
-const sceneTitles = { world: 'Origins Town', house: 'My House · First Floor', bedroom: 'My House · Bedroom', lab: 'Developer Lab', office: 'The Office', university: 'University', battle: 'Wild encounter' }
+const sceneTitles = { world: 'Origins Town', house: 'My House · First Floor', bedroom: 'My House · Bedroom', lab: 'Developer Lab', office: 'The Office', university: 'University', battle: 'Wild encounter', 'post-office': 'Post Office' }
 
 function allowIntro() {
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -26,6 +27,7 @@ function allowIntro() {
 
 function App() {
   const [scene, setScene] = useState<SceneName>('title')
+  const [contactMenu, setContactMenu] = useState(false)
   const [dialogue, setDialogue] = useState<Dialogue | null>(null)
   const [transition, setTransition] = useState<Transition | null>(null)
   const [entry, setEntry] = useState<SceneEntry>('default')
@@ -72,10 +74,16 @@ function App() {
     requestAnimationFrame(() => worldHeading.current?.focus())
   }
 
+  function closeContactMenu() {
+    setContactMenu(false)
+    setDialogue({ title: 'Mailman', text: "Thanks for stopping by! Don't be a stranger!" })
+  }
+
   function travel(destination: SceneName, entrance: SceneEntry = 'default') {
     if (transition) return
     touch.current.direction = null
     setDialogue(null)
+    setContactMenu(false)
     setPanel(null)
     setNearby(null)
     setTransition({ phase: 'closing', scene: destination, entry: entrance, fade: scene !== 'title' && destination !== 'title' })
@@ -84,6 +92,7 @@ function App() {
   function openPortfolio() {
     touch.current.direction = null
     setPanel(null)
+    if (contactMenu) closeContactMenu()
     setPortfolio(true)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
@@ -127,13 +136,13 @@ function App() {
     },
     progress: () => progress.current,
     prompt: setNearby,
-    enabled: () => scene !== 'title' && !portfolio && !transition && !dialogue && !panel && !story,
+    enabled: () => scene !== 'title' && !portfolio && !transition && !dialogue && !contactMenu && !panel && !story,
     entry: () => entry,
     touch: () => touch.current,
   }
 
   useEffect(() => {
-    if (transition || portfolio || story || scene === 'battle') return
+    if (transition || portfolio || story || contactMenu || scene === 'battle') return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return
       if (scene !== 'title') {
@@ -159,7 +168,7 @@ function App() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [scene, transition, intro, dialogue, panel, portfolio, story])
+  }, [scene, transition, intro, dialogue, panel, portfolio, story, contactMenu])
 
   function advanceTransition() {
     if (!transition) return
@@ -259,11 +268,12 @@ function App() {
               touch.current.direction = null
               setDialogue(null)
               setPanel('menu')
-            }} disabled={!!transition}>
+            }} disabled={!!transition || contactMenu}>
             <span className="town-menu-icon" aria-hidden="true"><i /><i /><i /></span>
             MENU
           </button>
           </div>
+          {contactMenu && <ContactMenu onClose={closeContactMenu} />}
           {dialogue && (
             <TownDialogue
               key={dialogue.title}
@@ -277,9 +287,11 @@ function App() {
                 setPanel(section)
               }}
               onTick={textTick}
+              onDismiss={dialogue.contactMenu ? () => setDialogue(null) : undefined}
               onClose={() => {
                 setDialogue(null)
-                worldHeading.current?.focus()
+                if (dialogue.contactMenu) setContactMenu(true)
+                else worldHeading.current?.focus()
               }}
             />
           )}
@@ -310,7 +322,7 @@ function App() {
           <span>Skip opening</span>
         </button>
       )}
-      {scene !== 'title' && scene !== 'battle' && !dialogue && !panel && !story && !transition && (
+      {scene !== 'title' && scene !== 'battle' && !dialogue && !contactMenu && !panel && !story && !transition && (
         <TouchControls nearby={nearby} move={(direction) => { touch.current.direction = direction }}
           interact={() => { touch.current.action++ }} />
       )}

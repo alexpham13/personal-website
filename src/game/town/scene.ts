@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import terrainSheet from '../../assets/town/terrain.png'
 import objectSheet from '../../assets/town/objects.png'
 import mikeSprite from '../../assets/characters/mike.png'
+import { drawPostExterior } from '../postOffice/art'
 import { drawUniversityExterior } from '../university/art'
 import rickySprite from '../../assets/characters/ricky.png'
 import { addNpc } from '../npc'
@@ -14,7 +15,7 @@ import type { GameBridge } from '../runtime'
 import { drawOfficeExterior } from '../office/art'
 import { drawLabExterior } from '../lab/art'
 import { addPlayer } from '../player'
-import { COLUMNS, LAB_DOOR, OFFICE_DOOR, UNIVERSITY_DOOR, makeTownData, ROWS, TILE, TOWN_HEIGHT, TOWN_WIDTH, SPAWN } from './map'
+import { COLUMNS, LAB_DOOR, OFFICE_DOOR, POST_DOOR, UNIVERSITY_DOOR, makeTownData, ROWS, TILE, TOWN_HEIGHT, TOWN_WIDTH, SPAWN } from './map'
 import { addNameplate, drawAmbient, drawTerrain, propShadow } from './scenery'
 
 const GROUND = 'origins-ground'
@@ -94,11 +95,18 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
       }
       this.add.image(UNIVERSITY_DOOR.x, UNIVERSITY_DOOR.y, universityTexture)
         .setOrigin(.5, 1).setDepth(UNIVERSITY_DOOR.y)
+      const postTexture = 'post-office-exterior'
+      if (!this.textures.exists(postTexture)) {
+        const texture = this.textures.createCanvas(postTexture, 80, 80)!
+        drawPostExterior(texture.context)
+        texture.refresh()
+      }
+      this.add.image(POST_DOOR.x, POST_DOOR.y, postTexture).setOrigin(.5, 1).setDepth(POST_DOOR.y)
       const fountains: Phaser.GameObjects.Image[] = []
       for (const prop of data.props) {
         propShadow(shadows, prop)
         if (prop.label) addNameplate(this, prop)
-        if (![1, 2, 3].includes(prop.frame) && (!prop.label || prop.frame !== 12)) {
+        if (![1, 2, 3, 4].includes(prop.frame) && (!prop.label || prop.frame !== 12)) {
           const object = this.add.image(prop.x, prop.y, PROPS, prop.frame).setOrigin(.5, 1).setDepth(prop.y)
           if (prop.frame === 8) fountains.push(object)
         }
@@ -148,6 +156,7 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
         : entry === 'house-door' ? { x: 120, y: 155, facing: 0 as const }
         : entry === 'lab-door' ? { x: LAB_DOOR.x, y: LAB_DOOR.y + 13, facing: 0 as const }
         : entry === 'office-door' ? { x: OFFICE_DOOR.x, y: OFFICE_DOOR.y + 16, facing: 0 as const }
+        : entry === 'post-door' ? { x: POST_DOOR.x, y: POST_DOOR.y + 14, facing: 0 as const }
         : entry === 'university-door' ? { x: UNIVERSITY_DOOR.x, y: UNIVERSITY_DOOR.y + 14, facing: 0 as const }
         : { ...SPAWN, facing: 3 as const }
       hero.setPosition(spawn.x, spawn.y)
