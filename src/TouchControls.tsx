@@ -17,10 +17,14 @@ export function TouchControls({ nearby, move, interact }: {
       <div className="touch-pad">
         {moves.map(({ label, icon, direction }) => (
           <button type="button" aria-label={label} key={label}
-            onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); move(direction) }}
-            onPointerUp={() => move(null)}
-            onLostPointerCapture={() => move(null)}
-            onPointerCancel={() => move(null)}>
+            onPointerDown={(event) => {
+              if (!event.isPrimary || event.button !== 0) return
+              event.currentTarget.setPointerCapture(event.pointerId)
+              move(direction)
+            }}
+            onPointerUp={(event) => { if (event.isPrimary) move(null) }}
+            onLostPointerCapture={(event) => { if (event.isPrimary) move(null) }}
+            onPointerCancel={(event) => { if (event.isPrimary) move(null) }}>
             <span aria-hidden="true">{icon}</span>
           </button>
         ))}

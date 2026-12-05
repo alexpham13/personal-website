@@ -1,4 +1,5 @@
-import Phaser from 'phaser'
+import type Phaser from 'phaser'
+import { fitRoomCamera } from '../roomCamera'
 import tileUrl from '../../assets/house/tiles.png'
 import playerUrl from '../../assets/characters/player.png'
 import { officeExperience } from '../../portfolioData'
@@ -110,28 +111,8 @@ export function makeOfficeScene(viewport: HTMLElement, bridge: GameBridge) {
       const shadow = this.add.graphics().setDepth(2).fillStyle(0x59443e, .32).fillRect(-6, -2, 12, 4)
       const hero = this.add.image(0, 0, 'origins-player').setOrigin(.5, 33 / 34)
       addPlayer(this, hero, collision, landmarks, bridge, { width: OFFICE_WIDTH, height: OFFICE_HEIGHT, spawn: OFFICE_SPAWN })
-      const camera = this.cameras.main
-      camera.setBackgroundColor('#352b34')
-      camera.roundPixels = true
-      const track = () => shadow.setPosition(hero.x, hero.y)
-      const resize = () => {
-        if (!viewport.clientWidth || !viewport.clientHeight) return
-        const aspect = viewport.clientWidth / viewport.clientHeight
-        const width = Math.max(OFFICE_WIDTH + 8, Math.round(224 * aspect / 2) * 2)
-        const height = Math.max(224, Math.round(width / aspect / 2) * 2)
-        this.scale.resize(width, height)
-        camera.setSize(width, height)
-        camera.setScroll(Math.round((OFFICE_WIDTH - width) / 2), Math.round((OFFICE_HEIGHT - height) / 2))
-        track()
-      }
-      resize()
-      this.events.on(Phaser.Scenes.Events.POST_UPDATE, track)
-      const observer = new ResizeObserver(resize)
-      observer.observe(viewport)
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-        observer.disconnect()
-        this.events.off(Phaser.Scenes.Events.POST_UPDATE, track)
-      })
+      fitRoomCamera(this, viewport, { width: OFFICE_WIDTH, height: OFFICE_HEIGHT, background: '#352b34' },
+        () => shadow.setPosition(hero.x, hero.y))
     },
   }
 }

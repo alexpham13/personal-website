@@ -1,4 +1,5 @@
-import Phaser from 'phaser'
+import type Phaser from 'phaser'
+import { fitRoomCamera } from '../roomCamera'
 import tileUrl from '../../assets/house/tiles.png'
 import playerUrl from '../../assets/characters/player.png'
 import { universityStories } from '../../portfolioData'
@@ -71,28 +72,8 @@ export function makeUniversityScene(viewport: HTMLElement, bridge: GameBridge) {
       const shadow = this.add.graphics().setDepth(2).fillStyle(0x59443e, .32).fillRect(-6, -2, 12, 4)
       const hero = this.add.image(0, 0, 'origins-player').setOrigin(.5, 33 / 34)
       addPlayer(this, hero, collision, landmarks, bridge, { width: UNIVERSITY_WIDTH, height: UNIVERSITY_HEIGHT, spawn: UNIVERSITY_SPAWN, occupied: classroomOccupied })
-      const camera = this.cameras.main
-      camera.setBackgroundColor('#30263e')
-      camera.roundPixels = true
-      const track = () => shadow.setPosition(hero.x, hero.y)
-      const resize = () => {
-        if (!viewport.clientWidth || !viewport.clientHeight) return
-        const aspect = viewport.clientWidth / viewport.clientHeight
-        const width = Math.max(UNIVERSITY_WIDTH + 8, Math.round(224 * aspect / 2) * 2)
-        const height = Math.max(224, Math.round(width / aspect / 2) * 2)
-        this.scale.resize(width, height)
-        camera.setSize(width, height)
-        camera.setScroll(Math.round((UNIVERSITY_WIDTH - width) / 2), Math.round((UNIVERSITY_HEIGHT - height) / 2))
-      }
-      resize()
-      track()
-      this.events.on(Phaser.Scenes.Events.POST_UPDATE, track)
-      const observer = new ResizeObserver(resize)
-      observer.observe(viewport)
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-        observer.disconnect()
-        this.events.off(Phaser.Scenes.Events.POST_UPDATE, track)
-      })
+      fitRoomCamera(this, viewport, { width: UNIVERSITY_WIDTH, height: UNIVERSITY_HEIGHT, background: '#30263e' },
+        () => shadow.setPosition(hero.x, hero.y))
     },
   }
 }

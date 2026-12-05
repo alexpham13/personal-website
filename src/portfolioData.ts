@@ -1,4 +1,4 @@
-export const sectionIds = ['about', 'projects', 'experience', 'education', 'achievements', 'contact'] as const
+export const sectionIds = ['about', 'projects', 'experience', 'education', 'contact'] as const
 export type SectionId = typeof sectionIds[number]
 
 type Entry = {
@@ -11,7 +11,6 @@ type Entry = {
   tags?: readonly string[]
   link?: ProfileLink
   repository?: string
-  pending?: boolean
 }
 type Section = { label: string; entries: Entry[] }
 type ProfileLink = { label: string; href: string }
@@ -97,7 +96,7 @@ export const labProjects: Record<LabProjectId, LabProject> = {
     title: 'Clipboard History',
     detail: 'A macOS clipboard manager that keeps a persistent history of copied text and images.',
     story: 'I built a small Mac utility for the moment when I copy something new and realize I still need what was on the clipboard before. It keeps a history of text and images.',
-    tags: ['macOS', 'Persistent storage'],
+    tags: ['Swift', 'SwiftUI', 'macOS'],
   },
   mnist: {
     repository: 'https://github.com/alexpham13/mnist-digit-classifier',
@@ -183,10 +182,6 @@ export const sections: Record<SectionId, Section> = {
   education: {
     label: 'Education & Skills',
     entries: [education, coursework, ...technicalSkills, learning],
-  },
-  achievements: {
-    label: 'Achievements',
-    entries: [{ title: 'Accomplishments and certifications', detail: 'Confirmed accomplishments and credentials will be listed here.', pending: true }],
   },
   contact: { label: 'Contact', entries: [] },
 }

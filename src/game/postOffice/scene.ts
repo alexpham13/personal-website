@@ -1,4 +1,5 @@
-import Phaser from 'phaser'
+import type Phaser from 'phaser'
+import { fitRoomCamera } from '../roomCamera'
 import tileUrl from '../../assets/house/tiles.png'
 import playerUrl from '../../assets/characters/player.png'
 import mailmanUrl from '../../assets/characters/mailman.png'
@@ -55,22 +56,7 @@ export function makePostOfficeScene(viewport: HTMLElement, bridge: GameBridge) {
           x + 5 > item.left && x - 5 < item.right && y >= item.top && y - 5 < item.foot),
       })
 
-      const camera = this.cameras.main
-      camera.setBackgroundColor('#3a3148')
-      camera.roundPixels = true
-      const resize = () => {
-        if (!viewport.clientWidth || !viewport.clientHeight) return
-        const aspect = viewport.clientWidth / viewport.clientHeight
-        const w = Math.max(width + 8, Math.round(224 * aspect / 2) * 2)
-        const h = Math.max(224, Math.round(w / aspect / 2) * 2)
-        this.scale.resize(w, h)
-        camera.setSize(w, h)
-        camera.setScroll(Math.round((width - w) / 2), Math.round((height - h) / 2))
-      }
-      resize()
-      const observer = new ResizeObserver(resize)
-      observer.observe(viewport)
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => observer.disconnect())
+      fitRoomCamera(this, viewport, { width, height, background: '#3a3148' })
     },
   }
 }

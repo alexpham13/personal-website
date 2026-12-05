@@ -1,4 +1,5 @@
-import Phaser from 'phaser'
+import type Phaser from 'phaser'
+import { fitRoomCamera } from '../roomCamera'
 import tileUrl from '../../assets/house/tiles.png'
 import playerUrl from '../../assets/characters/player.png'
 import { labProjects } from '../../portfolioData'
@@ -106,28 +107,8 @@ export function makeLabScene(viewport: HTMLElement, bridge: GameBridge) {
       const hero = this.add.image(0, 0, PLAYER).setOrigin(.5, 33 / 34)
       addPlayer(this, hero, collision, landmarks, bridge, { width: LAB_WIDTH, height: LAB_HEIGHT, spawn: { x: LAB_EXIT.x, y: 145, facing: 3 } })
 
-      const camera = this.cameras.main
-      camera.setBackgroundColor('#293446')
-      camera.roundPixels = true
-      const track = () => shadow.setPosition(hero.x, hero.y)
-      const resize = () => {
-        if (!viewport.clientHeight || !viewport.clientWidth) return
-        const aspect = viewport.clientWidth / viewport.clientHeight
-        const width = Math.max(LAB_WIDTH + 8, Math.round(VIEW_HEIGHT * aspect / 2) * 2)
-        const height = Math.max(VIEW_HEIGHT, Math.round(width / aspect / 2) * 2)
-        this.scale.resize(width, height)
-        camera.setSize(width, height)
-        camera.setScroll(Math.round((LAB_WIDTH - width) / 2), Math.round((LAB_HEIGHT - height) / 2))
-        track()
-      }
-      resize()
-      this.events.on(Phaser.Scenes.Events.POST_UPDATE, track)
-      const observer = new ResizeObserver(resize)
-      observer.observe(viewport)
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-        observer.disconnect()
-        this.events.off(Phaser.Scenes.Events.POST_UPDATE, track)
-      })
+      fitRoomCamera(this, viewport, { width: LAB_WIDTH, height: LAB_HEIGHT, background: '#293446', viewHeight: VIEW_HEIGHT },
+        () => shadow.setPosition(hero.x, hero.y))
     },
   }
 }

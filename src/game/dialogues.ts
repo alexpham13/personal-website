@@ -15,9 +15,7 @@ export const buildingIntroductions = {
     title: 'The Office',
     text: "Welcome to my workspace! This is where you can learn about my professional experience and what I've learned along the way.",
   },
-  university: { title: 'University', text: 'Explore Alex’s education and technical skills.' },
-  postOffice: { title: 'Post Office', text: 'Find ways to get in touch with Alex.' },
-  achievementHall: { title: 'Achievement Hall', text: 'This hall is reserved for Alex’s accomplishments.' },
+  university: { title: 'University', text: 'My classes and the things I’m learning live here. Take a look around.' },
 } satisfies Record<string, Dialogue>
 
 const animeFavorites = 'Attack on Titan is my favorite. I also like Jujutsu Kaisen and a good romance anime.'

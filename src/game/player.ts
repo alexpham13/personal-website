@@ -6,6 +6,9 @@ import type { Direction, GameBridge, Landmark } from './runtime'
 export const SPEED = 88
 export const STEP_MS = 112
 const directions = [{ x: 0, y: 1 }, { x: -1, y: 0 }, { x: 1, y: 0 }, { x: 0, y: -1 }]
+const footSamples = [[-5, -5], [5, -5], [-5, 0], [5, 0]] as const
+const interactionRange = 27
+const nearbyRange = 20
 const bindings = new Map<string, Direction>([
   ['arrowdown', 0], ['s', 0], ['arrowleft', 1], ['a', 1],
   ['arrowright', 2], ['d', 2], ['arrowup', 3], ['w', 3],
@@ -28,7 +31,7 @@ export function addPlayer(
 
   function blocked(nx: number, ny: number) {
     if (nx < 7 || nx > area.width - 7 || ny < 7 || ny > area.height - 7) return true
-    return area.occupied?.(nx, ny) || [[-5, -5], [5, -5], [-5, 0], [5, 0]].some(([dx, dy]) =>
+    return area.occupied?.(nx, ny) || footSamples.some(([dx, dy]) =>
       collision.getTileAtWorldXY(nx + dx, ny + dy)?.collides)
   }
 
@@ -43,7 +46,7 @@ export function addPlayer(
       const distance = Math.hypot(dx, dy)
       const forward = dx * vector.x + dy * vector.y
       const score = distance - (forward > 1 ? 8 : 0)
-      if (distance < 27 && (forward > 1 || distance < 20) && score < bestScore) {
+      if (distance < interactionRange && (forward > 1 || distance < nearbyRange) && score < bestScore) {
         closest = landmark
         bestScore = score
       }
@@ -52,15 +55,16 @@ export function addPlayer(
   }
 
   function interact(landmark = nearestLandmark()) {
-    if (landmark) {
-      heldKeys.clear()
-      bridge.interact(typeof landmark.action === 'function' ? landmark.action({ x, y }) : landmark.action)
-    }
+    if (!landmark) return false
+    heldKeys.clear()
+    walkingTime = 0
+    bridge.interact(typeof landmark.action === 'function' ? landmark.action({ x, y }) : landmark.action)
+    return true
   }
 
   const updateMarkers = landmarks.some((landmark) => landmark.marker)
     ? addInteractionMarkers(scene, landmarks, (target) => {
-      if (bridge.enabled() && Math.hypot(target.x - x, target.y - y) < 27) interact(target)
+      if (bridge.enabled() && Math.hypot(target.x - x, target.y - y) < interactionRange) interact(target)
     }) : undefined
 
   function updatePrompt(landmark?: Landmark) {
@@ -75,12 +79,13 @@ export function addPlayer(
 
   function onKeyDown(event: KeyboardEvent) {
     if (!bridge.enabled() || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return
+    const target = event.target instanceof HTMLElement ? event.target : null
+    if (target?.closest('input, textarea, select, [contenteditable]')) return
     const key = event.key.toLowerCase()
     if (bindings.has(key)) {
       event.preventDefault()
       if (!event.repeat) heldKeys.add(key)
-    } else if ((key === 'e' || event.code === 'Space') && !event.repeat
-      && !(event.target instanceof HTMLElement && event.target.closest('button, input, textarea, select'))) {
+    } else if (!event.repeat && (key === 'e' || (event.code === 'Space' && !target?.closest('button, a')))) {
       event.preventDefault()
       interact()
     }
@@ -92,7 +97,10 @@ export function addPlayer(
     const touch = bridge.touch()
     let direction: Direction | undefined
     if (bridge.enabled()) {
-      if (touch.action !== lastTouchAction) interact()
+      if (touch.action !== lastTouchAction) {
+        lastTouchAction = touch.action
+        if (interact()) return
+      }
       direction = touch.direction ?? undefined
       for (const key of heldKeys) direction = bindings.get(key)
     } else {

@@ -741,3 +741,8 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
   background: #ecd7a7;
 }
 .contact-menu-options :is(a, button):is(:focus-visible, :hover)::before { visibility: visible; }
+
+.quest--world :is(.town-menu-button, .controls button, .touch-controls button):focus-visible {
+  outline: 2px solid #ffe099;
+  outline-offset: 3px;
+}

@@ -32,7 +32,7 @@ function makeTitleScene(viewport: HTMLElement) {
   }
 }
 
-export function GameCanvas({ scene, bridge }: { scene: SceneName; bridge: GameBridge }) {
+export function GameCanvas({ scene, bridge, paused }: { scene: SceneName; bridge: GameBridge; paused: boolean }) {
   const host = useRef<HTMLDivElement>(null)
   const game = useRef<Phaser.Game | null>(null)
   const currentBridge = useRef(bridge)
@@ -81,6 +81,11 @@ export function GameCanvas({ scene, bridge }: { scene: SceneName; bridge: GameBr
       game.current = null
     }
   }, [])
+
+  useEffect(() => {
+    if (paused) game.current?.pause()
+    else game.current?.resume()
+  }, [paused])
 
   useEffect(() => {
     const manager = game.current?.scene

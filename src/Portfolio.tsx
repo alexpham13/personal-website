@@ -11,13 +11,10 @@ const navigation: Record<SectionId, string> = {
   projects: 'Projects',
   experience: 'Experience',
   education: 'Education',
-  achievements: 'Achievements',
   contact: 'Contact',
 }
 
-const publicSections = sectionIds.filter((id) => id !== 'achievements' ||
-  sections.achievements.entries.some((entry) => !entry.pending))
-const sectionsFromBottom = [...publicSections].reverse()
+const sectionsFromBottom = [...sectionIds].reverse()
 const portraitAlt = 'Pixel-art Alex sitting by the lake at sunset'
 
 function ProfileLinks() {
@@ -37,11 +34,11 @@ export function ResumeLink({ download = false }: { download?: boolean }) {
     : <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">View résumé</a>
 }
 
-export function PortfolioContent({ section, hidePending = false }: { section: SectionId; hidePending?: boolean }) {
+export function PortfolioContent({ section }: { section: SectionId }) {
   return (
     <>
       {section !== 'contact' && <ul className="portfolio-entries">
-        {sections[section].entries.filter((entry) => !hidePending || !entry.pending).map((entry) => (
+        {sections[section].entries.map((entry) => (
           <li key={entry.title}>
             <h3>{entry.organization ?? entry.title}</h3>
             {entry.organization && <p className="entry-note">{entry.title}{entry.dates && ` · ${entry.dates}`}</p>}
@@ -77,8 +74,8 @@ export function Portfolio({ onPlay, returning }: { onPlay: () => void; returning
   const heading = useRef<HTMLHeadingElement>(null)
   const header = useRef<HTMLElement>(null)
   const [active, setActive] = useState<SectionId | null>(null)
-  const education = sections.education.entries.find((entry) => !entry.tags && !entry.pending)
-  const skills = sections.education.entries.filter((entry) => entry.tags?.length && !entry.pending)
+  const education = sections.education.entries.find((entry) => !entry.tags)
+  const skills = sections.education.entries.filter((entry) => entry.tags?.length)
   const projects = Object.entries(labProjects) as [LabProjectId, (typeof labProjects)[LabProjectId]][]
   const playLabel = returning ? 'Return to Game' : 'Explore Origins'
 
@@ -107,7 +104,7 @@ export function Portfolio({ onPlay, returning }: { onPlay: () => void; returning
         <div className="portfolio-bar portfolio-shell">
           <a className="portfolio-wordmark" href="#portfolio-top">{profile.name}<small>{profile.series}</small></a>
           <nav className="portfolio-nav" aria-label="Portfolio sections">
-            {publicSections.map((id) => <a key={id} href={`#${id}`}
+            {sectionIds.map((id) => <a key={id} href={`#${id}`}
               aria-current={active === id ? 'location' : undefined}>{navigation[id]}</a>)}
           </nav>
           <button className="portfolio-play" onClick={onPlay}>{playLabel}</button>
@@ -137,7 +134,7 @@ export function Portfolio({ onPlay, returning }: { onPlay: () => void; returning
         <section className="portfolio-section portfolio-about" id="about" tabIndex={-1} aria-labelledby="about-heading">
           <h2 id="about-heading">About me</h2>
           <div>
-            {sections.about.entries.filter((entry) => !entry.pending && ['Career goals', 'Availability'].includes(entry.title))
+            {sections.about.entries.filter((entry) => ['Career goals', 'Availability'].includes(entry.title))
               .map((entry) => <p key={entry.title}>{entry.detail}</p>)}
           </div>
         </section>
@@ -162,7 +159,7 @@ export function Portfolio({ onPlay, returning }: { onPlay: () => void; returning
         <section className="portfolio-section" id="experience" tabIndex={-1} aria-labelledby="experience-heading">
           <h2 id="experience-heading">Experience</h2>
           <ol className="portfolio-timeline">
-            {sections.experience.entries.filter((entry) => !entry.pending).map((entry) => (
+            {sections.experience.entries.map((entry) => (
               <li key={entry.title}>
                 {entry.dates && <p className="portfolio-date">{entry.dates}</p>}
                 <h3>{entry.title}</h3>
@@ -184,7 +181,7 @@ export function Portfolio({ onPlay, returning }: { onPlay: () => void; returning
               {education.note && <p>{education.note}</p>}
             </div>}
             <div className="portfolio-skills">
-              {sections.education.entries.filter((entry) => entry !== education && !entry.tags && !entry.pending)
+              {sections.education.entries.filter((entry) => entry !== education && !entry.tags)
                 .map((entry) => <div key={entry.title}><h3>{entry.title}</h3><p>{entry.detail}</p></div>)}
               {skills.map((entry) => <div key={entry.title}>
                 <h3>{entry.title}</h3>
@@ -193,10 +190,6 @@ export function Portfolio({ onPlay, returning }: { onPlay: () => void; returning
             </div>
           </div>
         </section>
-        {publicSections.includes('achievements') && <section className="portfolio-section" id="achievements" tabIndex={-1} aria-labelledby="achievements-heading">
-          <h2 id="achievements-heading">Achievements</h2>
-          <PortfolioContent section="achievements" hidePending />
-        </section>}
       </div>
       <section className="portfolio-contact" id="contact" tabIndex={-1} aria-labelledby="contact-heading">
         <div className="portfolio-shell">

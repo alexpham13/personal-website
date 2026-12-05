@@ -237,7 +237,7 @@ function App() {
     <>
     <div hidden={portfolio}>
     <main className={`quest quest--${scene === 'title' ? 'title' : 'world'}${scene === 'battle' ? ' quest--battle' : ''}${scene !== 'title' && scene !== 'world' ? ' quest--inside' : ''}${scene === 'title' && intro ? ' intro' : ''}${playingIntro ? ' intro--playing' : ''}`}>
-      <GameCanvas scene={scene} bridge={bridge} />
+      <GameCanvas scene={scene} bridge={bridge} paused={portfolio} />
       {scene === 'title' && <div className="screen-frame" aria-hidden="true" />}
       {scene === 'title' ? (
         <div className="title-screen" inert={intro}>
