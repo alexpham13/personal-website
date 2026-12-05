@@ -6,7 +6,8 @@ export type NpcDefinition = {
   name: string
   spawn: { x: number; y: number; facing: Direction }
   route?: readonly { x: number; y: number; pause: number; look?: Direction }[]
-  lines: readonly string[]
+  lines: readonly (string | readonly [string, ...string[]])[]
+  rareLine?: { chance: number; text: string }
   contactMenu?: boolean
   tribute?: { unlocked: (progress: GameProgress) => boolean; message: Dialogue }
 }
@@ -54,14 +55,18 @@ export const mike: NpcDefinition = {
   lines: ['Geaux Tigers!', 'Welcome to LSU!', 'roar'],
 }
 
-export function nextNpcDialogue(definition: NpcDefinition, state: NpcProgress, progress: GameProgress): Dialogue {
+export function nextNpcDialogue(definition: NpcDefinition, state: NpcProgress, progress: GameProgress, random = Math.random): Dialogue {
   if (definition.tribute && !state.tributeSeen && definition.tribute.unlocked(progress)) {
     state.tributeSeen = true
     return definition.tribute.message
   }
-  const text = definition.lines[state.line]
-  state.line = (state.line + 1) % definition.lines.length
-  return { title: definition.name, text, contactMenu: definition.contactMenu }
+  const rare = definition.rareLine
+  if (rare && state.line >= definition.lines.length && random() < rare.chance) {
+    return { title: definition.name, text: rare.text }
+  }
+  const line = definition.lines[state.line++ % definition.lines.length]
+  const [text, ...pages] = typeof line === 'string' ? [line] : line
+  return { title: definition.name, text, pages, contactMenu: definition.contactMenu }
 }
 
 export const backyardCaretaker: NpcDefinition = {
@@ -81,4 +86,17 @@ export const mailman: NpcDefinition = {
   spawn: { x: 96, y: 54, facing: 0 },
   lines: ['Welcome to the Post Office! Looking to get in touch with Alex? How may I help you?'],
   contactMenu: true,
+}
+
+
+export const mckenna: NpcDefinition = {
+  id: 'mckenna',
+  name: 'McKenna',
+  spawn: { x: 450, y: 429, facing: 0 },
+  lines: [
+    ["Hi! I'm McKenna, Alex's girlfriend!", "Willow Pond is my favorite place in this town. It's nice to relax and have some peace."],
+    'Alex spends so much time working on his projects...',
+    ["I'm really proud of how far he's come.", 'Make sure you visit his Developer Lab before you leave!'],
+  ],
+  rareLine: { chance: .1, text: "If you're a recruiter, you should definitely hire him. ♡" },
 }

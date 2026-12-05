@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import terrainSheet from '../../assets/town/terrain.png'
 import objectSheet from '../../assets/town/objects.png'
+import mckennaSprite from '../../assets/characters/mckenna.png'
 import mikeSprite from '../../assets/characters/mike.png'
 import { drawPostExterior } from '../postOffice/art'
 import { drawUniversityExterior } from '../university/art'
@@ -9,19 +10,21 @@ import { addNpc } from '../npc'
 import caretakerSprite from '../../assets/characters/caretaker.png'
 import { addBackyard } from '../encounter/backyard'
 import { backyardReturn, grassEncounter, insideGrass } from '../encounter/mechanics'
-import { backyardCaretaker, mike, ricky } from '../npcData'
+import { backyardCaretaker, mckenna, mike, ricky } from '../npcData'
 import playerSheet from '../../assets/characters/player.png'
 import type { GameBridge } from '../runtime'
 import { drawOfficeExterior } from '../office/art'
 import { drawLabExterior } from '../lab/art'
 import { addPlayer } from '../player'
 import { COLUMNS, LAB_DOOR, OFFICE_DOOR, POST_DOOR, UNIVERSITY_DOOR, makeTownData, ROWS, TILE, TOWN_HEIGHT, TOWN_WIDTH, SPAWN } from './map'
+import { drawPondDetails } from './willowPond'
 import { addNameplate, drawAmbient, drawTerrain, propShadow } from './scenery'
 
 const GROUND = 'origins-ground'
 const LANDSCAPE = 'origins-landscape'
 const PROPS = 'origins-props'
 const MIKE = 'origins-mike'
+const MCKENNA = 'origins-mckenna'
 const RICKY = 'origins-ricky'
 const PLAYER = 'origins-player'
 const VIEW_HEIGHT = 386
@@ -35,6 +38,7 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
       if (!this.textures.exists(GROUND)) this.load.image(GROUND, terrainSheet)
       if (!this.textures.exists(PROPS)) this.load.spritesheet(PROPS, objectSheet, { frameWidth: 80, frameHeight: 80 })
       if (!this.textures.exists('backyard-caretaker')) this.load.spritesheet('backyard-caretaker', caretakerSprite, { frameWidth: 24, frameHeight: 34 })
+      if (!this.textures.exists(MCKENNA)) this.load.spritesheet(MCKENNA, mckennaSprite, { frameWidth: 24, frameHeight: 34 })
       if (!this.textures.exists(MIKE)) this.load.spritesheet(MIKE, mikeSprite, { frameWidth: 24, frameHeight: 34 })
       if (!this.textures.exists(RICKY)) this.load.spritesheet(RICKY, rickySprite, { frameWidth: 24, frameHeight: 34 })
       if (!this.textures.exists(PLAYER)) this.load.spritesheet(PLAYER, playerSheet, { frameWidth: 24, frameHeight: 34 })
@@ -115,6 +119,7 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
       const ambient = this.add.graphics().setDepth(1.25)
       drawAmbient(ambient, data.ripples, 0, false)
+      drawPondDetails(ambient, 0, false)
       const frames = [8, 18, 19]
       let phase = 0
       let sceneTime = 0
@@ -124,6 +129,7 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
         callback: () => {
           if (!motion.matches) sceneTime += 100
           drawAmbient(ambient, data.ripples, sceneTime, !motion.matches)
+          drawPondDetails(ambient, sceneTime, !motion.matches)
         },
       })
       this.time.addEvent({
@@ -160,7 +166,7 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
         : entry === 'university-door' ? { x: UNIVERSITY_DOOR.x, y: UNIVERSITY_DOOR.y + 14, facing: 0 as const }
         : { ...SPAWN, facing: 3 as const }
       hero.setPosition(spawn.x, spawn.y)
-      const residents = [[ricky, RICKY], [mike, MIKE], [backyardCaretaker, 'backyard-caretaker']] as const
+      const residents = [[ricky, RICKY], [mike, MIKE], [mckenna, MCKENNA], [backyardCaretaker, 'backyard-caretaker']] as const
       const npcs = residents.map(([definition, texture]) => addNpc(this, definition, texture, bridge, hero, collision))
       const checkEncounter = grassEncounter(bridge.progress().encounter)
       const rustle = addBackyard(this, motion)

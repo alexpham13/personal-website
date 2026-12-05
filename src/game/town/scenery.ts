@@ -118,7 +118,7 @@ export function drawAmbient(
   }
   if (!moving) return
 
-  for (const [i, [x, y]] of [[222, 301], [166, 237], [455, 378]].entries()) {
+  for (const [i, [x, y]] of [[222, 301], [166, 237]].entries()) {
     const cycle = time / (690 + i * 110) + i * 2
     const bx = Math.round(x + Math.sin(cycle) * 11)
     const by = Math.round(y + Math.cos(cycle * 1.7) * 5)

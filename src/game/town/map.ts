@@ -59,7 +59,7 @@ sign(488, 143, 'Office', 'Work experience.')
 sign(152, 287, 'University', 'Education and technical skills.')
 sign(166, 398, 'Post Office', 'Contact information.')
 sign(489, 287, 'Achievement Hall', 'Accomplishments.')
-sign(486, 382, 'Willow Pond', 'A quiet spot by the water. Please stay on the bank.')
+sign(389, 324, 'Willow Pond', 'A quiet spot by the water. Please stay on the bank.')
 
 place(8, 288, 271, [43, 22])
 const civic = { x: 173, y: 129 }
@@ -70,21 +70,21 @@ landmarks.push({
   marker: { kind: 'optional', y: civic.y - 19, width: 25 },
   action: { kind: 'dialogue', message: civicDialogue },
 })
-for (const [x, y] of [[246, 265], [331, 265], [408, 405], [440, 405]]) place(10, x, y, [18, 7])
-for (const [x,y] of [[241, 303], [351, 299], [260, 397], [315, 422], [66, 164], [512, 309],
-  [205, 152], [372, 151], [205, 310], [372, 310]]) place(11, x, y, [6, 6])
+for (const [x, y] of [[246, 265], [331, 265], [419, 430]]) place(10, x, y, [18, 7])
+for (const [x,y] of [[241, 303], [347, 330], [260, 397], [315, 422], [66, 164], [521, 306],
+  [205, 152], [372, 151], [205, 310], [391, 426]]) place(11, x, y, [6, 6])
 for (const [x, y] of [[78, 108], [160, 109], [200, 202], [376, 202], [512, 109],
-  [192, 368], [392, 368], [425, 450], [457, 450], [489, 450]]) place(13, x, y, [26, 8])
+  [192, 368], [424, 489], [488, 490]]) place(13, x, y, [26, 8])
 for (const [x, y] of [[192, 244], [380, 249], [82, 217], [497, 219], [83, 349], [191, 350],
-  [520, 365], [369, 327], [185, 80], [382, 88], [208, 499], [361, 453], [390, 408], [515, 405]]) place(6, x, y, [13, 9])
-for (const [x,y] of [[211, 236], [363, 239], [69, 217], [510, 219], [496, 419], [396, 421], [379, 337]]) place(7, x, y, [10, 9])
+  [185, 80], [382, 88], [208, 499], [361, 480], [527, 442]]) place(6, x, y, [13, 9])
+for (const [x,y] of [[211, 236], [363, 239], [69, 217], [510, 219], [515, 471]]) place(7, x, y, [10, 9])
 
 // Stagger the forest edge while leaving a clear southern gate.
 for (let x = 18, i = 0; x < TOWN_WIDTH; x += 24 + (i * 11) % 14, i++) {
   place(i % 3 ? 6 : 7, x, 41 + (i * 7) % 15, [16, 12])
   if (x < 239 || x > 333) {
     // Recess the forest along the Post Office frontage so its canopy stays off the path.
-    const southEdge = x >= 75 && x < 239 ? 514 : 477
+    const southEdge = x >= 75 && x < 239 ? 514 : x >= 369 && x <= 510 ? 506 : 477
     place(i % 4 ? 6 : 7, x, southEdge - (i * 7) % 13, [17, 12])
   }
 }
@@ -97,11 +97,10 @@ for (const [index, [x, y]] of [[74, 121], [162, 112], [198, 126], [226, 244], [3
   [475, 248], [414, 263], [272, 388], [305, 390], [233, 451], [334, 454], [209, 94], [369, 105]].entries()) {
   place([14, 15, 17][index % 3], x, y)
 }
-for (const [x, y] of [[373, 395], [205, 377], [503, 442], [75, 475]]) place(16, x, y, [13, 8])
+for (const [x, y] of [[205, 377], [503, 442], [75, 475]]) place(16, x, y, [13, 8])
 for (const [x, y] of [[63, 117], [169, 97], [349, 120], [503, 122], [200, 224], [365, 225],
-  [76, 303], [166, 333], [411, 319], [505, 319], [72, 395], [185, 391], [400, 431],
-  [504, 432], [204, 463], [349, 466]]) place(20, x, y)
-for (const [x, y] of [[58, 108], [492, 109], [169, 368], [368, 368], [393, 450], [513, 450]]) {
+  [76, 303], [166, 333], [411, 319], [505, 319], [72, 395], [185, 391], [204, 463], [349, 466]]) place(20, x, y)
+for (const [x, y] of [[58, 108], [492, 109], [169, 368], [393, 468]]) {
   place(13, x, y, [26, 8])
 }
 for (const [index, [x, y]] of [[67, 129], [167, 120], [351, 132], [498, 133], [223, 294], [230, 300],
@@ -110,9 +109,9 @@ for (const [index, [x, y]] of [[67, 129], [167, 120], [351, 132], [498, 133], [2
   place([15, 14, 17][index % 3], x, y)
 }
 
-for (const [x, y] of [[370, 348], [379, 371], [477, 359], [482, 369]]) place(16, x, y, [10, 6])
-for (const [x, y] of [[380, 328], [474, 340], [395, 383], [458, 378], [350, 67], [67, 211]]) place(20, x, y)
-for (const [x, y] of [[382, 355], [474, 346], [396, 375], [449, 378], [469, 374], [166, 233]]) place(15, x, y)
+for (const [x, y] of [[515, 408], [383, 451]]) place(16, x, y, [10, 6])
+for (const [x, y] of [[513, 389], [350, 67], [67, 211]]) place(20, x, y)
+for (const [x, y] of [[396, 396], [476, 409], [471, 444], [510, 378], [166, 233]]) place(15, x, y)
 
 const terraces = [
   { left: 14, right: 21, top: 3, bottom: 7, stairs: 17 },
@@ -129,11 +128,19 @@ function terraceTile(x: number, y: number) {
   return 44
 }
 
+// Set the east-bank tree behind the verge, clear of the pond loop.
+place(6, 536, 356, [13, 9])
+const pondRows: Record<number, readonly [number, number]> = {
+  20: [25, 27],
+  21: [24, 28],
+  22: [24, 28],
+  23: [24, 28],
+  24: [25, 27],
+}
+
 function isPond(x: number, y: number) {
-  return y === 20 && x >= 25 && x <= 27
-    || y === 21 && x >= 24 && x <= 28
-    || y === 22 && x >= 24 && x <= 27
-    || y === 23 && x >= 25 && x <= 26
+  const bank = pondRows[y]
+  return Boolean(bank && x >= bank[0] && x <= bank[1])
 }
 
 const neighbors = [[0, -1], [1, 0], [0, 1], [-1, 0]]
@@ -154,7 +161,10 @@ function surface(x: number, y: number) {
     || y === 27 && between(x, 6, 17)
     || between(x, 6, 7) && between(y, 9, 25)
     || between(x, 28, 29) && between(y, 9, 18)
-    || between(x, 27, 28) && between(y, 18, 24)
+    || between(x, 21, 23) && between(y, 17, 19)
+    || y === 19 && between(x, 24, 30)
+    || between(x, 22, 23) && between(y, 20, 25)
+    || between(x, 29, 30) && between(y, 20, 25)
     || between(x, 10, 11) && y === 10
     || between(x, 17, 19) && y === 24) return 1
   return 0
