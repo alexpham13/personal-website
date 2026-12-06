@@ -1,11 +1,10 @@
-import { labProjects, type LabProjectId } from '../portfolioData'
+import { labProjects, type LabProjectId } from '../portfolio/portfolioData'
 import type { Dialogue, Direction } from './runtime'
 
 export type NpcDefinition = {
   id: string
   name: string
   spawn: { x: number; y: number; facing: Direction }
-  route?: readonly { x: number; y: number; pause: number; look?: Direction }[]
   lines: readonly (string | readonly [string, ...string[]])[]
   rareLine?: { chance: number; text: string }
   contactMenu?: boolean
@@ -13,11 +12,7 @@ export type NpcDefinition = {
 }
 
 export type NpcProgress = {
-  x: number
-  y: number
   facing: Direction
-  next: number
-  wait: number
   line: number
   tributeSeen: boolean
 }

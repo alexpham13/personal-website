@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { PortfolioContent, ResumeLink } from './Portfolio'
-import { profile, university, sectionIds, sections, type SectionId } from './portfolioData'
+import { PortfolioContent } from '../portfolio/Portfolio'
+import { ResumeLink } from '../portfolio/PortfolioLinks'
+import { introduction, profile, university, sectionIds, sections, type SectionId } from '../portfolio/portfolioData'
 
 export type Panel = 'menu' | SectionId
 
@@ -76,7 +77,7 @@ export function GameMenu({ panel, onSelect, onClose, onPortfolio }: {
                     <p>{university}</p>
                   </div>
                 </div>
-                <p className="game-profile-intro">{profile.introduction}</p>
+                <p className="game-profile-intro">{introduction}</p>
                 <dl className="game-profile-facts">
                   {sections.about.entries.slice(1).map((item) => (
                     <div key={item.title}><dt>{item.title}</dt><dd>{item.detail}{item.note && <small>{item.note}</small>}</dd></div>

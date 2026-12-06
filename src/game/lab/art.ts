@@ -1,4 +1,4 @@
-import type { LabProjectId } from '../../portfolioData'
+import type { LabProjectId } from '../../portfolio/portfolioData'
 
 function painter(context: CanvasRenderingContext2D) {
   return (color: string, x: number, y: number, width: number, height: number) => {
@@ -26,7 +26,6 @@ export function drawLabExterior(context: CanvasRenderingContext2D, phase: number
   box('#808fa0', 11, 70, 58, 3)
   box('#aab9bd', 9, 74, 62, 3)
 
-  // Stepped fascia, roof seams and overhanging eaves.
   box(ink, 7, 27, 66, 22)
   box(navy, 10, 25, 60, 21)
   box(blue, 14, 26, 52, 2)

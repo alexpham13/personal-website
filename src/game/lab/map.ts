@@ -1,4 +1,4 @@
-import type { LabProjectId } from '../../portfolioData'
+import type { LabProjectId } from '../../portfolio/portfolioData'
 
 export const LAB_TILE = 16
 export const LAB_COLS = 14

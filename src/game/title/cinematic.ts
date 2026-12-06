@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { HEIGHT, WIDTH } from './art'
-import seatedArt from '../assets/characters/seated.png'
+import seatedArt from '../../assets/characters/seated.png'
 
 const PORTRAIT = 'title-portrait'
 

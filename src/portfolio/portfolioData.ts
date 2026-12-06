@@ -19,13 +19,11 @@ export const profile = {
   name: 'Alex Pham',
   series: 'VOL. I — ORIGINS',
   professionalSubtitle: 'Software engineering student',
-  headline: 'Computer science at LSU, with a focus on software engineering.',
   titleIntroduction: [
-    "I'm a first-year Computer Science student at Louisiana State University, concentrating in Software Engineering.",
-    "I enjoy combining creativity and technology to build things that are both useful and fun. I'm currently working in IT support while exploring full-stack development, cloud computing, and AI.",
-    'Welcome to my little world. Feel free to explore!',
+    "I’m a first-year computer science student at LSU, concentrating in software engineering.",
+    "I work in IT support and build projects on the side. Lately I’ve been learning more about full-stack development, cloud infrastructure, and machine learning.",
+    'I made this town to share what I’m working on. Have a look around.',
   ],
-  introduction: "Hey! I'm a first-year Computer Science student at LSU concentrating in Software Engineering. I enjoy building things that solve real problems, experimenting with new technologies, and turning random ideas into actual projects. I'm currently working in IT support while exploring full-stack development, cloud infrastructure, and AI/ML.",
   links: [
     { label: 'GitHub', href: 'https://github.com/alexpham13' },
   ] as ProfileLink[],
@@ -34,6 +32,8 @@ export const profile = {
   instagram: 'https://www.instagram.com/alrxpham/',
   resumeUrl: `${import.meta.env.BASE_URL}assets/Alex-Pham-Resume.pdf`,
 }
+
+export const introduction = profile.titleIntroduction.slice(0, 2).join(' ')
 
 export const contactOptions = [
   { label: 'Email', href: `mailto:${profile.email}`, external: false },
@@ -51,7 +51,7 @@ const education: Entry = {
 
 const coursework: Entry = {
   title: 'Coursework',
-  detail: 'My coursework includes object-oriented programming and calculus as part of my computer science studies.',
+  detail: 'I’ve been studying object-oriented programming and calculus at LSU.',
 }
 const learning: Entry = {
   title: 'Currently learning',
@@ -80,7 +80,7 @@ export const labProjects: Record<LabProjectId, LabProject> = {
     repository: 'https://github.com/alexpham13/internship-tracker',
     title: 'InternTrack AI',
     detail: 'A full-stack web app for keeping track of internship applications in one place.',
-    story: 'I built InternTrack AI to keep internship applications together instead of spreading them across tabs and notes. The project gave me a chance to build and deploy the whole stack.',
+    story: 'I built InternTrack AI because I kept track of internship applications across tabs and notes. Building it took me from a React form to deploying the FastAPI server and PostgreSQL database.',
     tags: ['React', 'FastAPI', 'PostgreSQL', 'Docker', 'Nginx'],
     link: { label: 'Live Demo', href: 'https://interntrack-ai.com' },
   },
@@ -88,34 +88,34 @@ export const labProjects: Record<LabProjectId, LabProject> = {
     repository: 'https://github.com/alexpham13/Volume-Mixer',
     title: 'macOS Volume Mixer',
     detail: 'A macOS utility for adjusting the volume of individual applications, built with SwiftUI and Core Audio.',
-    story: 'I wanted a way to turn down one app without changing the volume for everything else. That idea turned into a macOS mixer with per-app volume controls.',
+    story: 'I wanted to turn down one app on my Mac without turning down everything else. I built the mixer in SwiftUI and used Core Audio for the per-app controls.',
     tags: ['SwiftUI', 'Core Audio'],
   },
   clipboard: {
     repository: 'https://github.com/alexpham13/mac-clipboard-history',
     title: 'Clipboard History',
     detail: 'A macOS clipboard manager that keeps a persistent history of copied text and images.',
-    story: 'I built a small Mac utility for the moment when I copy something new and realize I still need what was on the clipboard before. It keeps a history of text and images.',
+    story: 'I built this for those times when I copy something and immediately need what I copied before. The Mac app keeps a history of text and images, even after I quit it.',
     tags: ['Swift', 'SwiftUI', 'macOS'],
   },
   mnist: {
     repository: 'https://github.com/alexpham13/mnist-digit-classifier',
     title: 'MNIST Digit Classifier',
     detail: 'A Python machine learning project that uses MNIST and lets users try handwritten-digit recognition interactively.',
-    story: 'I used MNIST to learn how a model recognizes handwritten digits. Trying my own drawings made it much easier to see where the model got things right and where it struggled.',
+    story: 'I used Python and MNIST to build a handwritten-digit classifier. You can draw a digit and see what the model guesses.',
     tags: ['Python', 'Machine learning', 'MNIST'],
   },
   mathlens: {
     title: 'MathLens',
     detail: 'An experimental tool that combines computer vision, OCR, and symbolic computation to read and solve math in real time.',
-    story: 'I wanted to see if a camera could read a math problem and pass it to a solver in real time. MathLens is my experiment in getting those pieces to work together.',
+    story: 'MathLens started with a question: can I point a camera at a math problem and get an answer in real time? I used OCR to read the problem and symbolic computation to solve it.',
     tags: ['Computer vision', 'OCR', 'Symbolic computation'],
   },
   agar: {
     repository: 'https://github.com/alexpham13/agar-clone',
     title: 'Agar.io Clone',
     detail: 'A browser-based recreation of Agar.io.',
-    story: 'I built this browser project to explore how an arena feels when the main mechanic is as simple as moving around and growing.',
+    story: 'I recreated Agar.io in the browser to see how much of the game comes from one simple rule: eat to get bigger.',
     tags: ['Browser game'],
   },
 }
@@ -125,7 +125,7 @@ export type LabProjectId = 'interntrack' | 'mixer' | 'clipboard' | 'mnist' | 'ma
 export const originsProject: LabProject = {
   title: 'Origins',
   detail: 'A Pokémon-inspired personal portfolio with an explorable RPG town and a traditional portfolio view.',
-  story: 'I built Origins to share my projects in a little RPG town. I wanted exploring my work to feel as personal as walking into a place I’d made myself.',
+  story: 'I like Pokémon and wanted to make a little RPG town of my own. I used React for the portfolio and Phaser for the parts where you can walk around and talk to people.',
   tags: ['React', 'TypeScript', 'Phaser', 'Vite'],
 }
 
@@ -136,9 +136,9 @@ export const officeExperience = {
     dates: 'September 2026 – Present',
     detail: 'I support users and maintain workstations across Windows, macOS, and ChromeOS at University Laboratory School.',
     contributions: [
-      'Diagnose and resolve hardware, software, and network connectivity issues.',
-      'Configure workstations, manage user accounts, troubleshoot Active Directory domain connectivity, and deploy enterprise software.',
-      'Perform hardware diagnostics, system maintenance, and component management to keep the IT environment reliable.',
+      'Troubleshoot hardware, software, and network issues.',
+      'Set up workstations, manage user accounts, troubleshoot Active Directory connections, and deploy software.',
+      'Run hardware diagnostics, maintain systems, and work with hardware components.',
     ],
     tags: ['Windows', 'macOS', 'ChromeOS', 'Active Directory', 'Hardware diagnostics', 'Software deployment'],
   },
@@ -149,7 +149,7 @@ export const officeExperience = {
     detail: 'I used Python to evaluate sponsorship performance and help identify revenue opportunities during a remote externship.',
     contributions: [
       'Evaluated sponsorship performance using return on investment (ROI) and key performance indicators (KPIs).',
-      'Analyzed business datasets to identify revenue opportunities and developed data-driven recommendations for strategic decisions.',
+      'Analyzed business data for revenue opportunities and used the results to make recommendations.',
     ],
     tags: ['Python', 'Business data analysis', 'Sponsorship ROI', 'KPI analysis'],
   },
@@ -161,11 +161,11 @@ export const sections: Record<SectionId, Section> = {
   about: {
     label: 'About Me',
     entries: [
-      { title: 'Introduction', detail: profile.introduction },
+      { title: 'Introduction', detail: introduction },
       education,
       { title: 'Career interests', detail: 'Software engineering, full-stack development, backend engineering, cloud infrastructure, and artificial intelligence and machine learning.' },
-      { title: 'Career goals', detail: 'I want to become a software engineer who builds useful, reliable, and scalable applications while continuously learning and growing as a developer.' },
-      { title: 'Availability', detail: 'Seeking paid Summer 2027 software engineering internships. Available May 10–August 13, 2027. Open to relocation and remote opportunities.' },
+      { title: 'Career goals', detail: 'I want to build software people use and can count on.' },
+      { title: 'Availability', detail: 'I’m looking for a paid software engineering internship for summer 2027. I’m available May 10–August 13 and open to remote work or relocating.' },
     ],
   },
   projects: {

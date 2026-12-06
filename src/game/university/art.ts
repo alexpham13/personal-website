@@ -69,7 +69,6 @@ export function drawClassroomWall(ctx: CanvasRenderingContext2D) {
   b('#807569', 16, 28, 160, 3)
   b('#605952', 16, 31, 160, 1)
 
-  // Pennant and clock
   b('#99754a', 22, 7, 22, 1)
   for (let y = 0; y < 15; y++) {
     const inset = Math.max(0, y - 9)

@@ -1,10 +1,9 @@
 import Phaser from 'phaser'
 import { addInteractionMarkers } from './interactionMarkers'
-import { sections } from '../portfolioData'
 import type { Direction, GameBridge, Landmark } from './runtime'
 
-export const SPEED = 88
-export const STEP_MS = 112
+const SPEED = 88
+const STEP_MS = 112
 const directions = [{ x: 0, y: 1 }, { x: -1, y: 0 }, { x: 1, y: 0 }, { x: 0, y: -1 }]
 const footSamples = [[-5, -5], [5, -5], [-5, 0], [5, 0]] as const
 const interactionRange = 27
@@ -69,8 +68,7 @@ export function addPlayer(
 
   function updatePrompt(landmark?: Landmark) {
     const action = typeof landmark?.action === 'function' ? undefined : landmark?.action
-    const label = landmark?.prompt ?? (action?.kind === 'dialogue' ? action.message.title
-      : action?.kind === 'section' ? sections[action.section].label : null)
+    const label = landmark?.prompt ?? (action?.kind === 'dialogue' ? action.message.title : null)
     if (label !== lastPrompt) {
       lastPrompt = label
       bridge.prompt(label)

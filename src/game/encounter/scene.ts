@@ -65,7 +65,6 @@ function drawOpponent(ctx: CanvasRenderingContext2D) {
   b(ink, 35, 79, 16, 7)
   b('#f9cf65', 16, 80, 13, 4)
   b('#e5a649', 36, 80, 13, 4)
-  // The ball is tucked against the bent arm.
   b('#56363a', 6, 39, 11, 14)
   b('#56363a', 4, 42, 15, 8)
   b('#cd7439', 7, 40, 9, 12)

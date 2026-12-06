@@ -28,7 +28,6 @@ export function createSoundtrack(context: AudioContext) {
   source.start()
 }
 
-// A quiet rising arpeggio over the existing soundtrack.
 export function playStartupCue(context: AudioContext) {
   const start = context.currentTime
   for (const [index, frequency] of [440, 659.25, 880].entries()) {

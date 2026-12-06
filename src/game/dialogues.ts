@@ -3,19 +3,18 @@ import type { Dialogue } from './runtime'
 export const buildingIntroductions = {
   house: {
     title: 'My House',
-    text: 'Hey, welcome in! I left a little intro on the reading stand.',
-    pages: ['My room’s upstairs. Feel free to look around.'],
+    text: 'Hey! I left you a note on the reading stand.',
+    pages: ['My room’s upstairs if you want to look around.'],
   },
   lab: {
     title: 'Developer Lab',
-    text: 'Welcome to my Developer Lab! This is where my random ideas turn into actual software.',
-    pages: ["Explore the workstations to see what I've been building!"],
+    text: 'This is my lab. Each workstation has a project you can check out.',
   },
   office: {
     title: 'The Office',
-    text: "Welcome to my workspace! This is where you can learn about my professional experience and what I've learned along the way.",
+    text: "Take a look at either workstation to see what I’ve done in IT support and data analytics.",
   },
-  university: { title: 'University', text: 'My classes and the things I’m learning live here. Take a look around.' },
+  university: { title: 'University', text: 'This room is about what I’m studying at LSU and what I’m learning on my own.' },
 } satisfies Record<string, Dialogue>
 
 const animeFavorites = 'Attack on Titan is my favorite. I also like Jujutsu Kaisen and a good romance anime.'
@@ -23,7 +22,7 @@ const animeFavorites = 'Attack on Titan is my favorite. I also like Jujutsu Kais
 export const houseDialogues = {
   note: {
     title: 'Reading stand',
-    text: 'I left a note here for anyone who wandered in.',
+    text: 'A note for whoever stops by.',
     story: {
       title: 'A note from Alex',
       paragraphs: [
@@ -34,27 +33,27 @@ export const houseDialogues = {
   },
   books: {
     title: 'Bookshelf',
-    text: 'A few subjects I keep coming back to.',
+    text: 'A few things I’m learning outside class.',
     story: {
       title: 'What I’m learning',
-      paragraphs: ['I like digging into programming, cloud infrastructure, and machine learning. My favorite part is getting past the reading and trying an idea out for myself.'],
+      paragraphs: ['I’ve been reading about cloud infrastructure and machine learning. I like putting the book down and trying the idea for myself.'],
     },
   },
   desk: {
     title: 'Study desk',
-    text: 'I wrote down the kind of work I’d like to do.',
+    text: 'A note about what I’d like to build.',
     story: {
       title: 'At my desk',
-      paragraphs: ['I want to become a software engineer who builds useful, reliable applications. I like the challenge of making something that works as well for someone using it as it does on my own computer.'],
+      paragraphs: ['I want to make software someone else can actually use. Getting it to work on my own computer is only the first step.'],
     },
   },
-  games: { title: 'Gaming setup', text: 'Valorant is my go-to when I’m in the mood for competitive games. I enjoy the teamwork as much as the competition.' },
-  basketball: { title: 'Basketball', text: 'I love playing basketball. I’m pass-first, so I’m usually looking for the open teammate before I look for my own shot.' },
+  games: { title: 'Gaming setup', text: 'I play Valorant for the competition, but the team part is half the fun.' },
+  basketball: { title: 'Basketball', text: 'I’m pass-first on the court. If someone’s open, I’m looking for the pass before my shot.' },
   anime: { title: 'Anime prints', text: animeFavorites },
-  tv: { title: 'Television', text: `If I’m putting on anime, there’s a good chance it’s something from my favorites. ${animeFavorites}` },
+  tv: { title: 'Television', text: animeFavorites },
 } satisfies Record<string, Dialogue>
 
 export const civicDialogue: Dialogue = {
   title: 'White Civic',
-  text: 'This is my 2025 Honda Civic Hybrid. Customizing cars is another hobby of mine. It’s fun to put my own spin on what I drive.',
+  text: 'That’s my 2025 Civic Hybrid. I like customizing cars, so of course it got a spot outside my house.',
 }

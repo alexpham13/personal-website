@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
-import type { Story } from './game/runtime'
-import { ProjectLinks } from './ProjectLinks'
-import { ResumeLink } from './Portfolio'
-import { labProjects, officeExperience, profile } from './portfolioData'
+import type { Story } from '../game/runtime'
+import { ProjectLinks, ResumeLink } from '../portfolio/PortfolioLinks'
+import { labProjects, officeExperience, profile } from '../portfolio/portfolioData'
 
 export function StoryPanel({ story, onClose, showLinks = false }: {
   story: Story

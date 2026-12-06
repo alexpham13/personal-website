@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { sections, type SectionId } from './portfolioData'
-import type { Dialogue, Story } from './game/runtime'
+import type { Dialogue, Story } from '../game/runtime'
 
-export function TownDialogue({ message, onClose, onSection, onStory, onTick, onDismiss }: {
+export function TownDialogue({ message, onClose, onStory, onTick, onDismiss }: {
   message: Dialogue
   onClose: () => void
   onDismiss?: () => void
-  onSection: (section: SectionId) => void
   onStory: (story: Story) => void
   onTick?: () => void
 }) {
@@ -19,15 +17,13 @@ export function TownDialogue({ message, onClose, onSection, onStory, onTick, onD
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const complete = reducedMotion || count >= text.length
   const last = page === pages.length - 1
-  const section = last ? message.section : undefined
 
   const story = last ? message.story : undefined
-  const actionLabel = story ? 'Read note' : section ? `View ${sections[section].label}` : null
+  const actionLabel = story ? 'Read note' : null
 
   function advance() {
     if (!complete) setCount(text.length)
     else if (story) onStory(story)
-    else if (section) onSection(section)
     else if (last) onClose()
     else {
       setCount(0)

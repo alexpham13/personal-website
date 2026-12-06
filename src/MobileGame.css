@@ -1,0 +1,119 @@
+@media (pointer: coarse), (any-pointer: coarse) {
+  html:has(.quest:not([hidden] *)), body:has(.quest:not([hidden] *)) {
+    overscroll-behavior: none;
+  }
+
+  .quest {
+    --game-top: max(8px, env(safe-area-inset-top));
+    --game-left: max(10px, env(safe-area-inset-left));
+    --game-right: max(10px, env(safe-area-inset-right));
+    --game-bottom: max(8px, env(safe-area-inset-bottom));
+    min-height: 0;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+
+  .quest .landscape, .touch-controls { touch-action: none; }
+  .quest--title .controls, .quest--world .controls {
+    inset-inline: var(--game-left) var(--game-right);
+    bottom: var(--game-bottom);
+  }
+  .quest--explore .landscape {
+    inset: calc(var(--game-top) + 50px) 0 calc(var(--game-bottom) + 190px);
+  }
+  .town-banner { top: var(--game-top); left: var(--game-left); }
+  .town-header-actions { top: var(--game-top); right: var(--game-right); }
+  .town-banner h1 { overflow-wrap: anywhere; }
+  .quest--world .town-hint { display: none; }
+  .quest--world .controls { display: flex; justify-content: space-between; }
+  .quest--world .controls button, .town-header-actions .town-menu-button { min-height: 44px; }
+  .quest--title .portfolio-skip { min-height: 44px; }
+
+  .quest--explore .town-dialogue {
+    bottom: calc(var(--game-bottom) + 52px);
+    width: min(48rem, calc(100% - var(--game-left) - var(--game-right) - 8px));
+    max-height: calc(100dvh - var(--game-top) - var(--game-bottom) - 112px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .quest--explore .contact-menu { max-width: 23rem; }
+
+  .touch-controls {
+    position: absolute;
+    inset-inline: var(--game-left) var(--game-right);
+    bottom: calc(var(--game-bottom) + 50px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+  .touch-controls button {
+    min-width: 44px;
+    min-height: 44px;
+    border: 2px solid #e2ca90;
+    color: #f8e5b0;
+    background: #304a42;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .touch-controls button:is(:active, [data-held="true"]) { background: #567565; }
+  .touch-pad {
+    display: grid;
+    grid-template: repeat(3, 44px) / repeat(3, 44px);
+  }
+  .touch-pad::before {
+    content: '';
+    grid-area: 2 / 2;
+    background: #263b35;
+    border: 2px solid #536f61;
+  }
+  .touch-pad button[data-direction="3"] { grid-area: 1 / 2; }
+  .touch-pad button[data-direction="1"] { grid-area: 2 / 1; }
+  .touch-pad button[data-direction="2"] { grid-area: 2 / 3; }
+  .touch-pad button[data-direction="0"] { grid-area: 3 / 2; }
+  .touch-action {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    width: clamp(96px, 32vw, 148px);
+    min-height: 62px;
+    padding: 4px;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .touch-action-icon { font-size: 1.4rem; }
+  .battle-top { inset-inline: var(--game-left) var(--game-right); }
+  .game-menu, .story-panel { overscroll-behavior: contain; touch-action: pan-y; }
+
+  .portfolio-shell {
+    max-width: calc(100% - max(1rem, env(safe-area-inset-left)) - max(1rem, env(safe-area-inset-right)));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) and ((pointer: coarse) or (any-pointer: coarse)) {
+  .quest--explore .landscape {
+    inset: calc(var(--game-top) + 50px) calc(var(--game-right) + 139px)
+      calc(var(--game-bottom) + 50px) calc(var(--game-left) + 139px);
+  }
+  .touch-controls {
+    top: calc(var(--game-top) + 54px);
+    bottom: calc(var(--game-bottom) + 49px);
+  }
+  .touch-action { width: 126px; }
+  .title-screen { margin-top: -5dvh; }
+  .quest--title .landscape canvas { object-position: center bottom; }
+  .quest--title .wordmark { font-size: clamp(5px, 2.6dvh, 10px); }
+  .quest--title .subtitle { margin-top: 13px; }
+  .quest--title .start-button { margin-top: 12px; min-height: 44px; }
+  .quest--battle .landscape { bottom: 111px; }
+  .battle-command { bottom: var(--game-bottom); }
+}
+
+@media (pointer: coarse) and (max-height: 380px) {
+  .quest--title .controls { justify-content: flex-end; }
+  .quest--title .wordmark-note { display: none; }
+}

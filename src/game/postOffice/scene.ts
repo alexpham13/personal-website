@@ -48,7 +48,7 @@ export function makePostOfficeScene(viewport: HTMLElement, bridge: GameBridge) {
       }
 
       const hero = this.add.image(0, 0, 'origins-player').setOrigin(.5, 33 / 34)
-      const npc = addNpc(this, mailman, mailmanKey, bridge, hero, collision)
+      const npc = addNpc(this, mailman, mailmanKey, bridge)
       const exit: Landmark = { x: 96, y: 145, prompt: 'Exit Post Office', action: { kind: 'travel', scene: 'world', entry: 'post-door' } }
       addPlayer(this, hero, collision, [npc.landmark, exit], bridge, {
         width, height, spawn: { x: 96, y: 122, facing: 3 },

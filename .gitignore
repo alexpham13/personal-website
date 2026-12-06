@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local configuration, caches, and generated output
+.env
+.env.*
+!.env.example
+.cache/
+.vite/
+coverage/
+*.tsbuildinfo

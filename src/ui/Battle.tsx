@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { TownDialogue } from './TownDialogue'
-import { battleOptions, type BattleOption } from './game/encounter/mechanics'
+import { battleOptions, type BattleOption } from '../game/encounter/mechanics'
 
 const commands = Object.keys(battleOptions) as BattleOption[]
 
@@ -55,7 +55,7 @@ export function Battle({ onExit, onTick, soundControl }: {
       ) : (
         <TownDialogue key={round} message={dialogue} onTick={onTick} onDismiss={onExit}
           onClose={() => result?.exits ? onExit() : setRound(null)}
-          onSection={() => {}} onStory={() => {}} />
+          onStory={() => {}} />
       )}
     </>
   )

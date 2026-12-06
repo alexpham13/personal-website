@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { contactOptions } from './portfolioData'
+import { contactOptions } from '../portfolio/portfolioData'
 
 export function ContactMenu({ onClose }: { onClose: () => void }) {
   const menu = useRef<HTMLDivElement>(null)

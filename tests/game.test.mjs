@@ -1,20 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { registerHooks } from 'node:module'
 import { test } from 'node:test'
 import { backyardReturn, battleOptions, grassEncounter, grassTiles, insideGrass } from '../src/game/encounter/mechanics.ts'
 
-// Resolve extensionless TypeScript imports the same way as the application bundler.
-const hooks = registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier === '../dialogues' && context.parentURL?.endsWith('/game/town/map.ts')) {
-      return next('../dialogues.ts', context)
-    }
-    return next(specifier, context)
-  },
-})
-const { makeTownData, SPAWN, TILE } = await import('../src/game/town/map.ts')
-hooks.deregister()
+import { makeTownData, SPAWN, TILE } from '../src/game/town/map.ts'
 
 test('all five doors and the backyard return point are reachable from town spawn', () => {
   const { collision, landmarks } = makeTownData()

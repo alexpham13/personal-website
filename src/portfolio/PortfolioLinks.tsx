@@ -1,3 +1,5 @@
+import { profile } from './portfolioData'
+
 export function ProjectLinks({ repository, demo }: { repository?: string; demo?: string }) {
   if (!repository && !demo) return null
 
@@ -12,4 +14,10 @@ export function ProjectLinks({ repository, demo }: { repository?: string; demo?:
       {demo && <a href={demo} target="_blank" rel="noopener noreferrer">Live Demo</a>}
     </div>
   )
+}
+
+export function ResumeLink({ download = false }: { download?: boolean }) {
+  return download
+    ? <a href={profile.resumeUrl} download="Alex-Pham-Resume.pdf">Download résumé</a>
+    : <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">View résumé</a>
 }

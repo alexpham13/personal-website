@@ -167,7 +167,7 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
         : { ...SPAWN, facing: 3 as const }
       hero.setPosition(spawn.x, spawn.y)
       const residents = [[ricky, RICKY], [mike, MIKE], [mckenna, MCKENNA], [backyardCaretaker, 'backyard-caretaker']] as const
-      const npcs = residents.map(([definition, texture]) => addNpc(this, definition, texture, bridge, hero, collision))
+      const npcs = residents.map(([definition, texture]) => addNpc(this, definition, texture, bridge))
       const checkEncounter = grassEncounter(bridge.progress().encounter)
       const rustle = addBackyard(this, motion)
       addPlayer(this, hero, collision, [...data.landmarks, ...npcs.map(({ landmark }) => landmark)], bridge, {
@@ -200,11 +200,13 @@ export function makeTownScene(viewport: HTMLElement, bridge: GameBridge) {
         camera.setScroll(Math.round(scrollX), Math.round(scrollY))
       }
 
+      const touchViewport = window.matchMedia('(any-pointer: coarse)')
       function fitCamera() {
         if (!viewport.clientHeight || !viewport.clientWidth) return
         const aspect = viewport.clientWidth / viewport.clientHeight
-        const width = Math.max(2, Math.min(MAX_VIEW_WIDTH, Math.round(VIEW_HEIGHT * aspect / 2) * 2))
-        const height = Math.max(2, Math.min(VIEW_HEIGHT, Math.round(width / aspect / 2) * 2))
+        const viewHeight = touchViewport.matches && viewport.clientHeight < 320 ? 256 : VIEW_HEIGHT
+        const width = Math.max(2, Math.min(MAX_VIEW_WIDTH, Math.round(viewHeight * aspect / 2) * 2))
+        const height = Math.max(2, Math.min(viewHeight, Math.round(width / aspect / 2) * 2))
         // Increase the native view without resampling map pixels inside Phaser.
         camera.scene.scale.resize(width, height)
         camera.setSize(width, height)

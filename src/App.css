@@ -254,13 +254,14 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
   z-index: 1;
   inset-inline: 0;
   bottom: max(54px, calc(env(safe-area-inset-bottom) + 44px));
-  width: min(calc(100% - 34px), 40rem);
+  width: min(calc(100% - 30px), 48rem);
   margin-inline: auto;
   padding: 14px 18px;
-  border: 4px solid #344942;
+  border: 4px solid #24382f;
   background: #fff0c7;
   color: #253831;
-  box-shadow: inset 0 0 0 2px #bb9961, 0 0 0 2px #f2d998, 4px 5px #3a503f;
+  box-shadow: inset 0 0 0 2px #ba925d, inset 0 0 0 4px #fff8df, 0 0 0 2px #e8c587, 0 4px 0 2px #263b32;
+  cursor: pointer;
 }
 
 @media (max-width: 480px) {
@@ -371,7 +372,6 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
   .intro--playing .startup-card { display: none; }
 }
 
-/* Toggle the conventional view without shifting the existing title lockup. */
 .portfolio-skip {
   position: absolute;
   top: calc(100% + 13px);
@@ -475,35 +475,6 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
 .game-panel-actions button:hover { background: #496152; }
 
 .touch-controls { display: none; }
-@media (pointer: coarse) {
-  .quest--world .town-hint { display: none; }
-  .quest--world .sound-button { grid-column: 3; }
-  .quest--world .controls button { min-height: 42px; }
-  .touch-controls {
-    position: absolute;
-    inset-inline: clamp(10px, 2vw, 18px);
-    bottom: max(63px, calc(env(safe-area-inset-bottom) + 53px));
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    pointer-events: none;
-  }
-  .touch-controls button {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 .4rem;
-    border: 2px solid #e2ca90;
-    color: #f8e5b0;
-    background: #304a42;
-    pointer-events: auto;
-    touch-action: none;
-  }
-  .touch-pad { display: grid; grid-template-columns: repeat(3, 44px); gap: 3px; }
-  .touch-action { max-width: calc(100% - 155px); text-wrap: balance; }
-  .touch-pad button:first-child { grid-column: 2; }
-  .touch-pad button:nth-child(2) { grid-column: 1; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .shutter--fade.shutter--closing, .shutter--fade.shutter--opening, .intro--playing .portfolio-skip {
     animation-duration: 1ms;
@@ -511,12 +482,6 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
   }
 }
 
-.town-dialogue {
-  width: min(calc(100% - 30px), 48rem);
-  border-color: #24382f;
-  box-shadow: inset 0 0 0 2px #ba925d, inset 0 0 0 4px #fff8df, 0 0 0 2px #e8c587, 0 4px 0 2px #263b32;
-}
-.town-dialogue { cursor: pointer; }
 .town-dialogue h2 { margin: 0; color: #654832; font: 1.32rem/1.05 VT323, monospace; }
 .town-dialogue-text { margin: .35rem 0 .1rem; font: clamp(1.32rem, 3vw, 1.55rem)/1.08 VT323, monospace; white-space: pre-wrap; }
 .town-untyped { opacity: 0; }
@@ -619,17 +584,8 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
   font: inherit;
 }
 .wordmark-button:not(:disabled) { cursor: pointer; }
-.wordmark-button:not(:disabled) .letters {
-  animation: title-gold 3.6s ease-in-out infinite;
-}
 .wordmark-button:is(:hover, :focus-visible):not(:disabled) { color: #fff4ba; }
 .wordmark-button:focus-visible { outline: 2px solid #ffe099; outline-offset: 9px; }
-@keyframes title-gold {
-  50% {
-    filter: drop-shadow(0 .35em 0 #be765e) drop-shadow(0 .6em 0 #291b35)
-      drop-shadow(.12em .12em .35em #2a1a32aa) drop-shadow(0 0 .5em #ffc86688);
-  }
-}
 
 .wordmark-note {
   position: absolute;
@@ -644,8 +600,7 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
   white-space: nowrap;
   transform: rotate(-8deg);
 }
-.wordmark-note svg { width: 29px; height: 20px; transform: rotate(var(--arrow-angle, 0deg)); animation: point-to-title 2.7s ease-in-out infinite; }
-@keyframes point-to-title { 50% { transform: translate(-3px, 2px) rotate(calc(var(--arrow-angle, 0deg) - 5deg)); } }
+.wordmark-note svg { width: 29px; height: 20px; transform: rotate(var(--arrow-angle, 0deg)); }
 @media (max-width: 980px) {
   .wordmark-note { top: -30px; left: auto; right: -3px; }
   .wordmark-note svg { --arrow-angle: -23deg; }
@@ -676,7 +631,7 @@ kbd { padding: 4px 7px; font: inherit; background: #211c30; border: 1px solid #f
 .story-links a { display: inline-flex; align-items: center; min-height: 44px; color: #29483b; text-underline-offset: .16em; }
 .story-panel :focus-visible { outline: 2px solid #754f3f; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  .wordmark-button:not(:disabled) .letters, .wordmark-note svg, .story-panel { animation: none; }
+  .story-panel { animation: none; }
 }
 
 .story-panel--project { width: min(32rem, calc(100% - 2rem)); }

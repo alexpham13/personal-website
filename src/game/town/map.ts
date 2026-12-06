@@ -1,4 +1,4 @@
-import { civicDialogue } from '../dialogues'
+import { civicDialogue } from '../dialogues.ts'
 import type { Landmark } from '../runtime'
 
 export const TILE = 16

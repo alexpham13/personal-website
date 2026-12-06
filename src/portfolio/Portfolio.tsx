@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { contactOptions, profile, sectionIds, sections, originsProject, labProjects, type LabProjectId, type SectionId } from './portfolioData'
-import { ProjectLinks } from './ProjectLinks'
-import { drawTitle, HEIGHT, WIDTH } from './game/art'
-import { drawStation } from './game/lab/art'
-import seatedSprite from './assets/characters/seated.png'
+import { ProjectLinks, ResumeLink } from './PortfolioLinks'
+import { drawTitle, HEIGHT, WIDTH } from '../game/title/art'
+import { drawStation } from '../game/lab/art'
+import seatedSprite from '../assets/characters/seated.png'
 import './Portfolio.css'
 
 const navigation: Record<SectionId, string> = {
@@ -26,12 +26,6 @@ function ProfileLinks() {
       ))}
     </ul>
   )
-}
-
-export function ResumeLink({ download = false }: { download?: boolean }) {
-  return download
-    ? <a href={profile.resumeUrl} download="Alex-Pham-Resume.pdf">Download résumé</a>
-    : <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">View résumé</a>
 }
 
 export function PortfolioContent({ section }: { section: SectionId }) {
@@ -59,6 +53,11 @@ export function PortfolioContent({ section }: { section: SectionId }) {
 
 function PortfolioArt({ project }: { project?: LabProjectId }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const section = document.getElementById(window.location.hash.slice(1))
+    section?.scrollIntoView({ behavior: 'instant' })
+  }, [])
+
   useEffect(() => {
     const context = canvas.current?.getContext('2d')
     if (!context) return
@@ -175,7 +174,6 @@ export function Portfolio({ onPlay, returning }: { onPlay: () => void; returning
           <h2 id="education-heading">Education & skills</h2>
           <div className="portfolio-study">
             {education && <div className="portfolio-education">
-              <span aria-hidden="true" className="portfolio-lsu">LSU</span>
               <h3>{education.detail.split(' · ')[0]}</h3>
               <p>{education.detail.split(' · ')[1]}</p>
               {education.note && <p>{education.note}</p>}
@@ -193,8 +191,8 @@ export function Portfolio({ onPlay, returning }: { onPlay: () => void; returning
       </div>
       <section className="portfolio-contact" id="contact" tabIndex={-1} aria-labelledby="contact-heading">
         <div className="portfolio-shell">
-          <h2 id="contact-heading">Let’s connect.</h2>
-          <p>Have an internship opportunity or want to talk about something you’re building? I’d love to hear from you.</p>
+          <h2 id="contact-heading">Contact</h2>
+          <p>You can email me about internships, my projects, or what you’re building.</p>
           <ProfileLinks />
         </div>
       </section>

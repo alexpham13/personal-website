@@ -1,21 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GameProgress } from './game/npcData'
 import { buildingIntroductions } from './game/dialogues'
 import { GameCanvas } from './game/GameCanvas'
 import { createSoundtrack, playEncounterCue, playStartupCue, playTextTick } from './game/sound'
-import { PixelLetters, PixelTitle } from './PixelTitle'
-import { ContactMenu } from './ContactMenu'
-import { TownDialogue } from './TownDialogue'
-import { GameMenu, type Panel } from './GameMenu'
-import { StoryPanel } from './StoryPanel'
-import { profile } from './portfolioData'
-import { Portfolio } from './Portfolio'
-import { TouchControls } from './TouchControls'
+import { PixelLetters, PixelTitle } from './ui/PixelTitle'
+import { ContactMenu } from './ui/ContactMenu'
+import { TownDialogue } from './ui/TownDialogue'
+import { GameMenu, type Panel } from './ui/GameMenu'
+import { StoryPanel } from './ui/StoryPanel'
+import { profile, sectionIds } from './portfolio/portfolioData'
+import { Portfolio } from './portfolio/Portfolio'
+import { TouchControls } from './ui/TouchControls'
 import type { Dialogue, Direction, GameBridge, SceneEntry, SceneName, Story } from './game/runtime'
-import { Battle } from './Battle'
+import { Battle } from './ui/Battle'
 import { encounterDiscoveryKey } from './game/encounter/mechanics'
 import './App.css'
-import './Battle.css'
+import './ui/Battle.css'
+import './MobileGame.css'
 
 type Transition = { phase: 'closing' | 'opening'; scene: SceneName; entry: SceneEntry; fade: boolean }
 const buildingIntroByScene: Partial<Record<SceneName, Dialogue>> = { house: buildingIntroductions.house, lab: buildingIntroductions.lab, office: buildingIntroductions.office, university: buildingIntroductions.university }
@@ -34,8 +35,11 @@ function App() {
   const [panel, setPanel] = useState<Panel | null>(null)
   const [nearby, setNearby] = useState<string | null>(null)
   const [story, setStory] = useState<Story | null>(null)
-  const [portfolio, setPortfolio] = useState(false)
+  const [portfolio, setPortfolio] = useState(() =>
+    ['portfolio-top', ...sectionIds].some((id) => window.location.hash === '#' + id),
+  )
   const touch = useRef<{ direction: Direction | null; action: number }>({ direction: null, action: 0 })
+  const moveTouch = useCallback((direction: Direction | null) => { touch.current.direction = direction }, [])
   const [intro, setIntro] = useState(allowIntro)
   const playingIntro = scene === 'title' && intro && !transition
   const [sound, setSound] = useState(false)
@@ -93,6 +97,7 @@ function App() {
     touch.current.direction = null
     setPanel(null)
     if (contactMenu) closeContactMenu()
+    history.replaceState(history.state, '', '#portfolio-top')
     setPortfolio(true)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
@@ -131,7 +136,6 @@ function App() {
         if (action.story.project) progress.current.projects.add(action.story.project)
         setStory(action.story)
       }
-      else if (action.kind === 'section') setPanel(action.section)
       else travel(action.scene, action.entry)
     },
     progress: () => progress.current,
@@ -236,7 +240,7 @@ function App() {
   return (
     <>
     <div hidden={portfolio}>
-    <main className={`quest quest--${scene === 'title' ? 'title' : 'world'}${scene === 'battle' ? ' quest--battle' : ''}${scene !== 'title' && scene !== 'world' ? ' quest--inside' : ''}${scene === 'title' && intro ? ' intro' : ''}${playingIntro ? ' intro--playing' : ''}`}>
+    <main className={`quest quest--${scene === 'title' ? 'title' : 'world'}${scene === 'battle' ? ' quest--battle' : ''}${scene !== 'title' && scene !== 'world' ? ' quest--inside' : ''}${scene !== 'title' && scene !== 'battle' ? ' quest--explore' : ''}${scene === 'title' && intro ? ' intro' : ''}${playingIntro ? ' intro--playing' : ''}`}>
       <GameCanvas scene={scene} bridge={bridge} paused={portfolio} />
       {scene === 'title' && <div className="screen-frame" aria-hidden="true" />}
       {scene === 'title' ? (
@@ -282,10 +286,6 @@ function App() {
                 setDialogue(null)
                 setStory(nextStory)
               }}
-              onSection={(section) => {
-                setDialogue(null)
-                setPanel(section)
-              }}
               onTick={textTick}
               onDismiss={dialogue.contactMenu ? () => setDialogue(null) : undefined}
               onClose={() => {
@@ -323,7 +323,7 @@ function App() {
         </button>
       )}
       {scene !== 'title' && scene !== 'battle' && !dialogue && !contactMenu && !panel && !story && !transition && (
-        <TouchControls nearby={nearby} move={(direction) => { touch.current.direction = direction }}
+        <TouchControls nearby={nearby} move={moveTouch}
           interact={() => { touch.current.action++ }} />
       )}
       {story && <StoryPanel story={story} showLinks={scene === 'title'} onClose={() => {

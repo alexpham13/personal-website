@@ -2,7 +2,7 @@ import type Phaser from 'phaser'
 import { fitRoomCamera } from '../roomCamera'
 import tileUrl from '../../assets/house/tiles.png'
 import playerUrl from '../../assets/characters/player.png'
-import { officeExperience } from '../../portfolioData'
+import { officeExperience } from '../../portfolio/portfolioData'
 import { addPlayer } from '../player'
 import type { GameBridge, Landmark, Story } from '../runtime'
 import { addLabNameplate as addNameplate } from '../town/scenery'
@@ -50,7 +50,6 @@ export function makeOfficeScene(viewport: HTMLElement, bridge: GameBridge) {
         floor.fillStyle(0xb6cbd2).fillRect(x + 4, 21, 10, 4).fillRect(x + 26, 21, 9, 4)
         floor.fillStyle(0x667c93).fillRect(x + 20, 18, 2, 9)
       }
-      // Whiteboard and clock share the back wall without adding obstacles.
       floor.fillStyle(0x788598).fillRect(82, 13, 29, 14)
       floor.fillStyle(0xf7f4e9).fillRect(83, 14, 27, 11)
       floor.fillStyle(0x647b83).fillRect(86, 17, 8, 1).fillRect(86, 20, 6, 1)

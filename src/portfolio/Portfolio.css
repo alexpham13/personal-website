@@ -210,7 +210,6 @@
 .portfolio-timeline .portfolio-date { color: #6d4357; font: 1.15rem/1 VT323, monospace; }
 .portfolio-study { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 2rem; }
 .portfolio-education { padding: 1.3rem; background: #efe3ec; border: 1px solid #b195aa; }
-.portfolio-lsu { display: inline-block; margin-bottom: .7rem; padding: .22rem .46rem; background: #563961; color: #ffe0a7; font: 1.4rem/1 VT323, monospace; }
 .portfolio-education p { margin: .4rem 0 0; }
 .portfolio-skills { display: grid; gap: .85rem; }
 
@@ -240,8 +239,6 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.portfolio-page) { scroll-behavior: smooth; }
-  .portfolio-section:target h2, .portfolio-contact:target h2 { animation: portfolio-heading-in .24s ease-out both; }
-  @keyframes portfolio-heading-in { from { opacity: .65; transform: translateY(4px); } }
 }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-project, .portfolio-play, .portfolio-primary { transition: none; }

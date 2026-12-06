@@ -1,6 +1,6 @@
 # Alex Pham · VOL. I — ORIGINS
 
-An interactive software engineering portfolio with a pixel-art town and a conventional portfolio view. Both use the same portfolio data.
+My portfolio and a small RPG town. The game and traditional portfolio read from the same data. The site uses React, TypeScript, Phaser, and Vite.
 
 ## Run locally
 
@@ -29,15 +29,20 @@ The first press during typing fills in the current page. The next advances or cl
 
 ## Architecture
 
-- `src/App.tsx` owns screen transitions, overlays, sound preferences, and session progress.
-- `src/game/GameCanvas.tsx` owns the Phaser instance. A typed bridge carries prompts and interactions to React and exposes input and session progress to scenes.
-- `src/game/town/` defines the 16×16 terrain, decoration, collision, and foreground layers. Building directories contain interior layouts and their pixel art.
-- `src/game/player.ts`, `npc.ts`, and `interactionMarkers.ts` handle shared movement, facing, and interaction behavior. `roomCamera.ts` fits the four fixed-camera interiors.
-- `src/portfolioData.ts` supplies shared professional content and contact links. In-world flavor dialogue lives in `src/game/dialogues.ts` and `src/game/npcData.ts`.
-- `public/assets/Alex-Pham-Resume.pdf` is the résumé used by both views. The VT323 license is in `public/OFL-VT323.txt`.
+- `src/App.tsx` manages screen transitions, overlays, sound, and session state.
+- `src/ui/` contains the title and in-game React controls. `src/portfolio/` contains the traditional view, shared links, and portfolio data.
+- `src/game/` owns the Phaser instance, movement, NPC interactions, and camera. The town and each interior keep their scene and artwork together. A typed bridge connects Phaser to React.
+- `src/assets/` contains the pixel art and local VT323 font. `public/` contains the résumé and font license.
+- `tests/` checks door reachability, encounter logic, and the bundled résumé.
 
 The current scene, dialogue counters, and discovered projects live in memory for the session. The hidden encounter records discovery in browser storage if storage is available.
 
 ## Deploy
 
-Build with `npm ci` and `npm run build`, then publish the contents of `dist/` to GitHub Pages or another static host. Point the Pages publishing workflow or branch artifact at `dist/`. Vite’s relative base supports both root and repository-subpath deployments. After publishing, load the title directly, open the portfolio, and verify the résumé from the deployed URL.
+Production runs at [alexpham13.github.io/personal-website/](https://alexpham13.github.io/personal-website/).
+
+1. In the GitHub repository, open **Settings → Pages** and select **GitHub Actions** under **Build and deployment → Source**.
+2. Make sure the repository's Actions policy allows the official GitHub actions used in `.github/workflows/deploy.yml`. If the `github-pages` environment has branch restrictions, allow `main`.
+3. Push to `main`. The workflow installs from the lockfile, runs lint and tests, builds the site, and deploys `dist/`. Check the **Actions** tab for the result. You can also run the workflow manually from `main`.
+
+Vite builds production links under `/personal-website/`. After building locally, run `npm run preview` and open `http://localhost:4173/personal-website/` to test the production path. Portfolio section links use URL fragments and can be opened directly or refreshed on static hosting. Game position stays in memory when switching views and resets on a full reload. The deployed assets include the public résumé. The workflow requires no repository secrets.
