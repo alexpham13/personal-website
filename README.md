@@ -1,35 +1,48 @@
-# Alex Pham · VOL. I — ORIGINS
+# Alex Pham — Vol. I: Origins
 
-My portfolio and a small RPG town. The game and traditional portfolio read from the same data. The site uses React, TypeScript, Phaser, and Vite.
+Origins is my personal portfolio built as a 2D RPG inspired by Pokémon Emerald. I wanted to create something that combined my passion for software engineering with one of my favorite games I grew up playing.
+
+Explore the town, interact with the NPCs, and visit different buildings to learn about me!
+
+**Live Website:** [Play Origins](https://alexpham13.github.io/personal-website/)
+
+## Tech Stack
+
+- React
+- TypeScript
+- Phaser 3
+- Vite
+- HTML & CSS
+- GitHub Actions
+- GitHub Pages
+
+## Features
+
+- Explorable pixel-art world
+- Interactive buildings and NPCs
+- Custom sprites and animations
+- Keyboard and mobile controls
+- Traditional portfolio mode
+- Hidden easter eggs
 
 ## Controls
 
-| Action | Controls |
+| Input | Action |
 | --- | --- |
-| Move | W/A/S/D, arrow keys, or the touch D-pad |
-| Interact | E, Space, a nearby interaction marker, or the touch action button |
-| Advance dialogue | E, Space, or tap the dialogue box |
-| Open the game menu | Escape or MENU |
-| Read the traditional portfolio | Skip to Portfolio from the title screen or View Portfolio in game |
+| WASD / Arrow Keys | Move |
+| E / Space | Interact |
+| Touch Controls | Mobile gameplay |
 
-The first press during typing fills in the current page. The next advances or closes it. Escape dismisses dialogue. The traditional portfolio’s Return to Game button resumes the current scene. Sound is opt-in.
 
-## Architecture
+## Deployment
 
-- `src/App.tsx` manages screen transitions, overlays, sound, and session state.
-- `src/ui/` contains the title and in-game React controls. `src/portfolio/` contains the traditional view, shared links, and portfolio data.
-- `src/game/` owns the Phaser instance, movement, NPC interactions, and camera. The town and each interior keep their scene and artwork together. A typed bridge connects Phaser to React.
-- `src/assets/` contains the pixel art and local VT323 font. `public/` contains the résumé and font license.
-- `tests/` checks door reachability, encounter logic, and the bundled résumé.
+Hosted on GitHub Pages with automated deployment through GitHub Actions.
 
-The current scene, dialogue counters, and discovered projects live in memory for the session. The hidden encounter records discovery in browser storage if storage is available.
+## Author
 
-## Deploy
+Alex Pham
 
-Production runs at [alexpham13.github.io/personal-website/](https://alexpham13.github.io/personal-website/).
+Computer Science — Software Engineering  
+Louisiana State University
 
-1. In the GitHub repository, open **Settings → Pages** and select **GitHub Actions** under **Build and deployment → Source**.
-2. Make sure the repository's Actions policy allows the official GitHub actions used in `.github/workflows/deploy.yml`. If the `github-pages` environment has branch restrictions, allow `main`.
-3. Push to `main`. The workflow installs from the lockfile, runs lint and tests, builds the site, and deploys `dist/`. Check the **Actions** tab for the result. You can also run the workflow manually from `main`.
-
-Vite builds production links under `/personal-website/`. After building locally, run `npm run preview` and open `http://localhost:4173/personal-website/` to test the production path. Portfolio section links use URL fragments and can be opened directly or refreshed on static hosting. Game position stays in memory when switching views and resets on a full reload. The deployed assets include the public résumé. The workflow requires no repository secrets.
+[GitHub](https://github.com/alexpham13)
