@@ -2,19 +2,6 @@
 
 My portfolio and a small RPG town. The game and traditional portfolio read from the same data. The site uses React, TypeScript, Phaser, and Vite.
 
-## Run locally
-
-Use Node.js 22.18 or later. The tests use Node’s built-in TypeScript support.
-
-```sh
-npm ci
-npm run dev
-npm test
-npm run lint
-npm run build
-npm run preview
-```
-
 ## Controls
 
 | Action | Controls |
